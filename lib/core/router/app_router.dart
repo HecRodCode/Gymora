@@ -1,22 +1,45 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/presentation/auth_providers.dart';
+import '../../features/auth/presentation/sign_in_screen.dart';
+import '../../features/auth/presentation/verify_code_screen.dart';
 import '../../features/calendar/calendar_screen.dart';
 import '../../features/exercises/exercises_screen.dart';
 import '../../features/progress/progress_screen.dart';
 import '../../features/today/today_screen.dart';
 import '../widgets/app_shell.dart';
+import 'app_routes.dart';
 
-abstract final class AppRoutes {
-  static const today = '/today';
-  static const calendar = '/calendar';
-  static const progress = '/progress';
-  static const exercises = '/exercises';
-}
+final appRouterProvider = Provider<GoRouter>((ref) {
+  final userChanges = ValueNotifier(ref.read(currentUserProvider));
+  ref.listen(currentUserProvider, (_, user) => userChanges.value = user);
 
-GoRouter createAppRouter() {
-  return GoRouter(
+  final router = GoRouter(
     initialLocation: AppRoutes.today,
+    refreshListenable: userChanges,
+    redirect: (context, state) {
+      final isSignedIn = userChanges.value != null;
+      final isSigningIn = state.matchedLocation.startsWith(AppRoutes.signIn);
+      if (!isSignedIn && !isSigningIn) return AppRoutes.signIn;
+      if (isSignedIn && isSigningIn) return AppRoutes.today;
+      return null;
+    },
     routes: [
+      GoRoute(
+        path: AppRoutes.signIn,
+        builder: (context, state) => const SignInScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.verifyCode,
+        redirect: (context, state) =>
+            state.uri.queryParameters.containsKey('email')
+            ? null
+            : AppRoutes.signIn,
+        builder: (context, state) =>
+            VerifyCodeScreen(email: state.uri.queryParameters['email']!),
+      ),
       // The branch order must match the destinations in AppShell.
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
@@ -57,4 +80,10 @@ GoRouter createAppRouter() {
       ),
     ],
   );
-}
+
+  ref.onDispose(() {
+    router.dispose();
+    userChanges.dispose();
+  });
+  return router;
+});
