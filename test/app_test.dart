@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gymora/app.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'support/fake_auth_repository.dart';
+import 'support/pump_app.dart';
 
 const _tabs = {
   'Hoy': 'Sin rutina para hoy',
@@ -12,18 +14,12 @@ const _tabs = {
 Finder _destination(String label) =>
     find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
 
-Future<void> _pumpApp(WidgetTester tester) async {
-  tester.view
-    ..physicalSize = const Size(360, 640)
-    ..devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-  await tester.pumpWidget(const GymoraApp());
-  await tester.pumpAndSettle();
-}
+Future<void> _pumpSignedIn(WidgetTester tester) =>
+    pumpApp(tester, FakeAuthRepository(currentUser: testUser));
 
 void main() {
   testWidgets('starts on Today and shows the date in Spanish', (tester) async {
-    await _pumpApp(tester);
+    await _pumpSignedIn(tester);
 
     expect(find.text(_tabs['Hoy']!), findsOneWidget);
     expect(
@@ -35,7 +31,7 @@ void main() {
   });
 
   testWidgets('each destination opens its own tab', (tester) async {
-    await _pumpApp(tester);
+    await _pumpSignedIn(tester);
 
     for (final MapEntry(key: label, value: content) in _tabs.entries) {
       await tester.tap(_destination(label));
@@ -53,7 +49,7 @@ void main() {
           ..textScaleFactorTestValue = 2;
         addTearDown(tester.platformDispatcher.clearAllTestValues);
         final semantics = tester.ensureSemantics();
-        await _pumpApp(tester);
+        await _pumpSignedIn(tester);
 
         for (final label in _tabs.keys) {
           await tester.tap(_destination(label));
