@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same shapes as lib/core/widgets/app_logo.dart. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="54" android:translateY="54" android:scaleX="0.54" android:scaleY="0.54">
+        <group android:translateY="-20.8" android:rotation="-80" android:scaleX="1.35" android:scaleY="1.35">
+            <path android:fillColor="#F5C518" android:pathData="M0,0 C-7,-6 -6,-15 0,-21 C6,-15 7,-6 0,0 Z" />
+        </group>
+        <group android:translateY="-20.8" android:rotation="-41" android:scaleX="1.35" android:scaleY="1.35">
+            <path android:fillColor="#F5C518" android:pathData="M0,0 C-7,-6 -6,-15 0,-21 C6,-15 7,-6 0,0 Z" />
+        </group>
+        <group android:translateY="-20.8" android:rotation="0" android:scaleX="1.35" android:scaleY="1.35">
+            <path android:fillColor="#F5C518" android:pathData="M0,0 C-7,-6 -6,-15 0,-21 C6,-15 7,-6 0,0 Z" />
+        </group>
+        <group android:translateY="-20.8" android:rotation="41" android:scaleX="1.35" android:scaleY="1.35">
+            <path android:fillColor="#F5C518" android:pathData="M0,0 C-7,-6 -6,-15 0,-21 C6,-15 7,-6 0,0 Z" />
+        </group>
+        <group android:translateY="-20.8" android:rotation="80" android:scaleX="1.35" android:scaleY="1.35">
+            <path android:fillColor="#F5C518" android:pathData="M0,0 C-7,-6 -6,-15 0,-21 C6,-15 7,-6 0,0 Z" />
+        </group>
+        <path android:fillColor="#FFFFFF" android:pathData="M-32.0,-16.4 a10.4,10.4 0 1,0 20.8,0 a10.4,10.4 0 1,0 -20.8,0" />
+        <path android:fillColor="#FFFFFF" android:pathData="M-10.4,-16.4 a10.4,10.4 0 1,0 20.8,0 a10.4,10.4 0 1,0 -20.8,0" />
+        <path android:fillColor="#FFFFFF" android:pathData="M11.2,-16.4 a10.4,10.4 0 1,0 20.8,0 a10.4,10.4 0 1,0 -20.8,0" />
+        <path android:fillColor="#FFFFFF" android:pathData="M-42.8,2.0 a10.4,10.4 0 1,0 20.8,0 a10.4,10.4 0 1,0 -20.8,0" />
+        <path android:fillColor="#FFFFFF" android:pathData="M-21.2,2.0 a10.4,10.4 0 1,0 20.8,0 a10.4,10.4 0 1,0 -20.8,0" />
+        <path android:fillColor="#FFFFFF" android:pathData="M0.4,2.0 a10.4,10.4 0 1,0 20.8,0 a10.4,10.4 0 1,0 -20.8,0" />
+        <path android:fillColor="#FFFFFF" android:pathData="M22.0,2.0 a10.4,10.4 0 1,0 20.8,0 a10.4,10.4 0 1,0 -20.8,0" />
+        <path android:fillColor="#FFFFFF" android:pathData="M-32.0,20.4 a10.4,10.4 0 1,0 20.8,0 a10.4,10.4 0 1,0 -20.8,0" />
+        <path android:fillColor="#FFFFFF" android:pathData="M-10.4,20.4 a10.4,10.4 0 1,0 20.8,0 a10.4,10.4 0 1,0 -20.8,0" />
+        <path android:fillColor="#FFFFFF" android:pathData="M11.2,20.4 a10.4,10.4 0 1,0 20.8,0 a10.4,10.4 0 1,0 -20.8,0" />
+        <path android:fillColor="#FFFFFF" android:pathData="M-21.2,38.8 a10.4,10.4 0 1,0 20.8,0 a10.4,10.4 0 1,0 -20.8,0" />
+        <path android:fillColor="#FFFFFF" android:pathData="M0.4,38.8 a10.4,10.4 0 1,0 20.8,0 a10.4,10.4 0 1,0 -20.8,0" />
+    </group>
+</vector>

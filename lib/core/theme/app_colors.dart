@@ -1,15 +1,18 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:ui' show Color;
 
-/// Brand palette, taken from the colors of competition weight plates.
+/// Brand palette: the berry in the name and the yellow of its leaves.
 abstract final class AppColors {
-  static const plateBlue = Color(0xFF1D4ED8);
-  static const plateBlueBright = Color(0xFF9DB7FF);
-  static const plateYellow = Color(0xFFF5C518);
+  static const berry = Color(0xFF6A1B6E);
 
-  static const chalk = Color(0xFFF6F7F9);
+  /// Berry for dark mode, light enough to stand out on [night].
+  static const berryVivid = Color(0xFFAB4BB3);
+  static const yellow = Color(0xFFF5C518);
+
   static const white = Color(0xFFFFFFFF);
-  static const steel = Color(0xFF555D6B);
-  static const steelBright = Color(0xFFA9B1C0);
-  static const rubber = Color(0xFF111317);
-  static const rubberRaised = Color(0xFF1B1E24);
+  static const mist = Color(0xFFFAF7FA);
+  static const plum = Color(0xFF655A69);
+  static const plumBright = Color(0xFFB8ABBD);
+  static const ink = Color(0xFF1A121C);
+  static const night = Color(0xFF151017);
+  static const nightRaised = Color(0xFF231A26);
 }

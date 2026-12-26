@@ -4,35 +4,56 @@ import 'app_colors.dart';
 
 abstract final class AppTheme {
   static const _displayFont = 'Barlow Condensed';
+  static const _buttonSize = Size.fromHeight(52);
+  static final _inputBorder = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+  );
+  static final _buttonShape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(12),
+  );
 
   static final ThemeData light = _build(
-    ColorScheme.fromSeed(
-      seedColor: AppColors.plateBlue,
-      primary: AppColors.plateBlue,
+    accent: AppColors.berry,
+    colors: ColorScheme.fromSeed(
+      seedColor: AppColors.berry,
+      primary: AppColors.berry,
       onPrimary: AppColors.white,
-      surface: AppColors.chalk,
-      onSurface: AppColors.rubber,
-      onSurfaceVariant: AppColors.steel,
+      secondary: AppColors.yellow,
+      onSecondary: AppColors.ink,
+      surface: AppColors.mist,
+      onSurface: AppColors.ink,
+      onSurfaceVariant: AppColors.plum,
       surfaceContainer: AppColors.white,
     ),
   );
 
   static final ThemeData dark = _build(
-    ColorScheme.fromSeed(
-      seedColor: AppColors.plateBlue,
+    accent: AppColors.yellow,
+    colors: ColorScheme.fromSeed(
+      seedColor: AppColors.berry,
       brightness: Brightness.dark,
-      primary: AppColors.plateBlueBright,
-      onPrimary: AppColors.rubber,
-      surface: AppColors.rubber,
-      onSurface: AppColors.chalk,
-      onSurfaceVariant: AppColors.steelBright,
-      surfaceContainer: AppColors.rubberRaised,
+      primary: AppColors.berryVivid,
+      onPrimary: AppColors.white,
+      secondary: AppColors.yellow,
+      onSecondary: AppColors.ink,
+      surface: AppColors.night,
+      onSurface: AppColors.mist,
+      onSurfaceVariant: AppColors.plumBright,
+      surfaceContainer: AppColors.nightRaised,
     ),
   );
 
-  static ThemeData _build(ColorScheme colors) {
+  /// [accent] is the brand color that is readable as text on the background.
+  static ThemeData _build({
+    required ColorScheme colors,
+    required Color accent,
+  }) {
     final base = ThemeData(colorScheme: colors);
     final text = base.textTheme;
+    final buttonText = text.labelLarge?.copyWith(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+    );
 
     return base.copyWith(
       textTheme: text.copyWith(
@@ -50,13 +71,54 @@ abstract final class AppTheme {
         ),
         bodyLarge: text.bodyLarge?.copyWith(height: 1.45, letterSpacing: 0.15),
       ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: _buttonSize,
+          shape: _buttonShape,
+          textStyle: buttonText,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: _buttonSize,
+          shape: _buttonShape,
+          textStyle: buttonText,
+          foregroundColor: colors.onSurface,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: accent),
+      ),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: accent,
+        selectionHandleColor: accent,
+        selectionColor: accent.withValues(alpha: 0.3),
+      ),
+      inputDecorationTheme: InputDecorationThemeData(
+        filled: true,
+        fillColor: colors.surfaceContainer,
+        border: _inputBorder,
+        focusedBorder: _inputBorder.copyWith(
+          borderSide: BorderSide(color: accent, width: 2),
+        ),
+        floatingLabelStyle: WidgetStateTextStyle.resolveWith(
+          (states) => TextStyle(
+            color: states.contains(WidgetState.focused)
+                ? accent
+                : colors.onSurfaceVariant,
+          ),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: colors.surfaceContainer,
+      ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: colors.surfaceContainer,
-        indicatorColor: AppColors.plateYellow,
+        indicatorColor: AppColors.yellow,
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
             color: states.contains(WidgetState.selected)
-                ? AppColors.rubber
+                ? AppColors.ink
                 : colors.onSurfaceVariant,
           ),
         ),

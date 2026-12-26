@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/tab_page.dart';
+import '../auth/presentation/account_button.dart';
 
 class TodayScreen extends StatelessWidget {
   const TodayScreen({super.key});
@@ -15,6 +16,7 @@ class TodayScreen extends StatelessWidget {
     return TabPage(
       title: 'Hoy',
       subtitle: toBeginningOfSentenceCase(date, locale),
+      action: const AccountButton(),
       children: const [
         EmptyState(
           title: 'Sin rutina para hoy',

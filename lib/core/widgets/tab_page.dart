@@ -6,11 +6,15 @@ class TabPage extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.action,
     required this.children,
   });
 
   final String title;
   final String? subtitle;
+
+  /// Shown next to the title.
+  final Widget? action;
   final List<Widget> children;
 
   @override
@@ -22,9 +26,16 @@ class TabPage extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
         children: [
-          Semantics(
-            header: true,
-            child: Text(title, style: theme.textTheme.headlineLarge),
+          Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(title, style: theme.textTheme.headlineLarge),
+                ),
+              ),
+              ?action,
+            ],
           ),
           if (subtitle case final subtitle?) ...[
             const SizedBox(height: 6),

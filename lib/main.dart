@@ -1,15 +1,44 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
+import 'core/config/env.dart';
+import 'features/auth/data/supabase_auth_repository.dart';
+import 'features/auth/presentation/auth_providers.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  _registerFontLicense();
+
+  Env.validate();
+  await Supabase.initialize(
+    url: Env.supabaseUrl,
+    publishableKey: Env.supabasePublishableKey,
+  );
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(
+          SupabaseAuthRepository(
+            Supabase.instance.client.auth,
+            googleWebClientId: Env.googleWebClientId,
+          ),
+        ),
+      ],
+      child: const GymoraApp(),
+    ),
+  );
+}
+
+void _registerFontLicense() {
   LicenseRegistry.addLicense(() async* {
     final license = await rootBundle.loadString(
       'assets/fonts/BarlowCondensed-OFL.txt',
     );
     yield LicenseEntryWithLineBreaks(['Barlow Condensed'], license);
   });
-  runApp(const GymoraApp());
 }
