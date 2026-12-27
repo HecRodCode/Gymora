@@ -50,3 +50,6 @@ CLAUDE.md
 # Environment config, see env/example.json
 /env/*
 !/env/example.json
+
+# Downloads of the illustration tool
+/tool/exercise_illustrations/.cache/
