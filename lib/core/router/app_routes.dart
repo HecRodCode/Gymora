@@ -6,10 +6,23 @@ abstract final class AppRoutes {
   static const progress = '/progress';
   static const exercises = '/exercises';
   static const exercise = ':id';
+  static const newRoutine = 'routines/new';
+  static const routine = 'routines/:id';
+  static const editRoutine = 'edit';
+  static const routineExercise = 'exercises/:exerciseId';
 
   static String verifyCodeFor(String email) =>
       Uri(path: verifyCode, queryParameters: {'email': email}).toString();
 
   static String exerciseFor(String id) =>
       '$exercises/${Uri.encodeComponent(id)}';
+
+  static const createRoutine = '$calendar/$newRoutine';
+
+  static String routineFor(String id) => '$calendar/routines/$id';
+
+  static String editRoutineFor(String id) => '${routineFor(id)}/$editRoutine';
+
+  static String routineExerciseFor(String id, String exerciseId) =>
+      '${routineFor(id)}/exercises/${Uri.encodeComponent(exerciseId)}';
 }

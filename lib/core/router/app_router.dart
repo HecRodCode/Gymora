@@ -1,6 +1,6 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../features/auth/presentation/auth_providers.dart';
 import '../../features/auth/presentation/sign_in_screen.dart';
@@ -9,6 +9,8 @@ import '../../features/calendar/calendar_screen.dart';
 import '../../features/exercises/presentation/exercise_screen.dart';
 import '../../features/exercises/presentation/exercises_screen.dart';
 import '../../features/progress/progress_screen.dart';
+import '../../features/routines/presentation/routine_editor_screen.dart';
+import '../../features/routines/presentation/routine_screen.dart';
 import '../../features/today/today_screen.dart';
 import '../widgets/app_shell.dart';
 import 'app_routes.dart';
@@ -17,7 +19,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final userChanges = ValueNotifier(ref.read(currentUserProvider));
   ref.listen(currentUserProvider, (_, user) => userChanges.value = user);
 
+  // Its screens cover the navigation bar.
+  final rootNavigator = GlobalKey<NavigatorState>();
+
   final router = GoRouter(
+    navigatorKey: rootNavigator,
     initialLocation: AppRoutes.today,
     refreshListenable: userChanges,
     redirect: (context, state) {
@@ -58,6 +64,32 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.calendar,
                 builder: (context, state) => const CalendarScreen(),
+                routes: [
+                  GoRoute(
+                    path: AppRoutes.newRoutine,
+                    parentNavigatorKey: rootNavigator,
+                    builder: (context, state) => const RoutineEditorScreen(),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.routine,
+                    builder: (context, state) =>
+                        RoutineScreen(id: state.pathParameters['id']!),
+                    routes: [
+                      GoRoute(
+                        path: AppRoutes.editRoutine,
+                        parentNavigatorKey: rootNavigator,
+                        builder: (context, state) =>
+                            RoutineEditorScreen(id: state.pathParameters['id']),
+                      ),
+                      GoRoute(
+                        path: AppRoutes.routineExercise,
+                        builder: (context, state) => ExerciseScreen(
+                          id: state.pathParameters['exerciseId']!,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),
