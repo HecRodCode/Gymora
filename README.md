@@ -25,7 +25,8 @@ Es un proyecto personal y abierto: puedes clonarlo, usarlo con tu propia base de
 
 ### Progreso
 - Peso corporal, anotado una o dos veces por semana, en condiciones parecidas. La gráfica muestra el promedio.
-- Fotos cada mes (frente, lado y espalda), con la misma luz y distancia.
+- Fotos cada mes (frente, lado y espalda), tomadas desde la app. Una silueta, o la foto del mes anterior, ayuda a repetir la pose, y el temporizador toma las tres seguidas con sonido.
+- La fecha de cada foto se guarda sola. No se suben de la galería ni aparecen en ella.
 - Comparación entre dos meses.
 - Gráficas de barras: días cumplidos y peso levantado por ejercicio.
 
@@ -60,7 +61,7 @@ Necesitas [Flutter](https://docs.flutter.dev/get-started/install) 3.50 o más nu
    flutter pub get
    ```
 
-2. **Crea un proyecto en Supabase** y sube las tablas. La referencia del proyecto está en su URL:
+2. **Crea un proyecto en Supabase** y sube las tablas y el espacio privado de las fotos. La referencia del proyecto está en su URL:
 
    ```bash
    npx supabase@3.8.0 login
@@ -110,6 +111,7 @@ Si `GOOGLE_WEB_CLIENT_ID` está vacío, el botón no aparece. Para activarlo:
 | Las rutinas listas | `assets/routines/plans_es.json` |
 | Los ejercicios y sus métodos | `assets/exercises`, explicado en su [README](assets/exercises/README.md) |
 | Las figuras y los músculos marcados | `tool/exercise_illustrations` |
+| Las figuras y siluetas de las fotos | `tool/exercise_illustrations/poses.py` |
 | Los colores | `lib/core/theme/app_colors.dart` |
 | El logo | `lib/core/widgets/app_logo.dart` y `android/app/src/main/res` |
 
@@ -122,7 +124,7 @@ flutter analyze
 flutter test
 dart run build_runner build   # al cambiar las tablas de lib/core/database
 npx supabase@3.8.0 start      # Supabase local, necesita Docker
-npx supabase@3.8.0 test db    # permisos de las tablas
+npx supabase@3.8.0 test db    # permisos de las tablas y las fotos
 ```
 
 ## Primera versión
@@ -133,7 +135,7 @@ Está lista cuando se pueda:
 - [x] Crear rutinas y ver cómo se hace cada ejercicio.
 - [x] Registrar un entrenamiento completo.
 - [x] Anotar el peso corporal.
-- [ ] Subir las fotos del mes.
+- [x] Tomar las fotos del mes y compararlas.
 - [x] Ver las gráficas.
 
 ## Para después

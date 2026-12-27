@@ -5,12 +5,20 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../database/database_provider.dart';
+import '../files/photo_files_provider.dart';
+import 'photo_sync.dart';
+import 'remote_files.dart';
 import 'remote_tables.dart';
 import 'sync_service.dart';
 
 /// Overridden in `main` with the Supabase implementation.
 final remoteTablesProvider = Provider<RemoteTables>(
   (ref) => throw UnimplementedError('remoteTablesProvider was not set'),
+);
+
+/// Overridden in `main` with the Supabase implementation.
+final remoteFilesProvider = Provider<RemoteFiles>(
+  (ref) => throw UnimplementedError('remoteFilesProvider was not set'),
 );
 
 enum SyncStatus {
@@ -46,15 +54,17 @@ class SyncNotifier extends Notifier<SyncStatus> {
   @override
   SyncStatus build() {
     final database = ref.watch(databaseProvider);
+    final photos = ref.watch(photoFilesProvider);
     ref.onDispose(() {
       _service = null;
       _timer?.cancel();
     });
-    if (database == null) return SyncStatus.synced;
+    if (database == null || photos == null) return SyncStatus.synced;
 
     final service = _service = SyncService(
       database,
       ref.watch(remoteTablesProvider),
+      PhotoSync(photos, ref.watch(remoteFilesProvider)),
     );
     final changes = database
         .tableUpdates(TableUpdateQuery.onAllTables(database.syncedTables))

@@ -185,7 +185,7 @@ void main() {
       today: 45,
     });
     await open(tester);
-    await tap(tester, find.text('Mis entrenos'));
+    await tap(tester, find.text('Entrenos'));
     expect(find.text('1 día'), findsOneWidget);
     expect(find.text('Esta semana'), findsNWidgets(2));
 
@@ -197,7 +197,7 @@ void main() {
   testWidgets('shows what was lifted in an exercise', (tester) async {
     await train(tester, {monday.plusDays(-7): 40, today: 45});
     await open(tester);
-    await tap(tester, find.text('Mis entrenos'));
+    await tap(tester, find.text('Entrenos'));
     expect(find.text('45 kg'), findsOneWidget);
 
     await tap(tester, find.text('Sentadilla'));
@@ -217,7 +217,7 @@ void main() {
 
   testWidgets('says what will appear before the first workout', (tester) async {
     await open(tester);
-    await tap(tester, find.text('Mis entrenos'));
+    await tap(tester, find.text('Entrenos'));
     expect(find.text('Tus entrenos'), findsOneWidget);
   });
 
@@ -255,7 +255,7 @@ void main() {
         await check('sheet');
         await tester.tapAt(const Offset(180, 20));
         await tester.pumpAndSettle();
-        await tap(tester, find.text('Mis entrenos'));
+        await tap(tester, find.text('Entrenos'));
         await check('training');
         await tap(tester, find.text('Sentadilla'));
         await check('exercise');
