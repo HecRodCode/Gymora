@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/day.dart';
 import '../../../core/device.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/system_bars.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../data/photo_camera.dart';
 import '../data/photo_repository.dart';
@@ -245,18 +246,23 @@ class _PhotoCameraScreenState extends ConsumerState<PhotoCameraScreen> {
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) _leave();
         },
-        child: Scaffold(
-          body: SafeArea(
-            child: pose != null
-                ? _viewfinder(pose, _previousOf(pose, months.value ?? const []))
-                : _taken.isEmpty
-                ? const Center(child: CircularProgressIndicator())
-                : PhotoReview(
-                    photos: [for (final pose in _poses) _taken[pose]!],
-                    onRetake: _retake,
-                    onSave: _isSaving ? null : _save,
-                    onClose: _leave,
-                  ),
+        child: SystemBars(
+          child: Scaffold(
+            body: SafeArea(
+              child: pose != null
+                  ? _viewfinder(
+                      pose,
+                      _previousOf(pose, months.value ?? const []),
+                    )
+                  : _taken.isEmpty
+                  ? const Center(child: CircularProgressIndicator())
+                  : PhotoReview(
+                      photos: [for (final pose in _poses) _taken[pose]!],
+                      onRetake: _retake,
+                      onSave: _isSaving ? null : _save,
+                      onClose: _leave,
+                    ),
+            ),
           ),
         ),
       ),
