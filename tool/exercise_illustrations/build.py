@@ -44,8 +44,8 @@ def ramp(stops):
     return np.stack([np.interp(np.arange(256), at, rgb[:, i]) for i in range(3)], 1)
 
 
-# Charcoal with a hint of berry, up to a pure white figure.
-NEUTRAL = ramp([(0, "1D1721"), (34, "231C27"), (55, "453C4A"), (90, "706775"), (130, "A49DA7"), (175, "D8D4DA"), (215, "F6F4F7"), (240, "FFFFFF")])
+# Neutral charcoal, the color of the dark cards, up to a pure white figure.
+NEUTRAL = ramp([(0, "141414"), (34, "1C1C1C"), (55, "404040"), (90, "6C6C6C"), (130, "A1A1A1"), (175, "D6D6D6"), (215, "F5F5F5"), (240, "FFFFFF")])
 YELLOW = ramp([(0, "5A3C08"), (90, "A06F0A"), (140, "CE990D"), (190, "F0BE14"), (225, "FACB20"), (255, "FFDC4A")])
 
 
