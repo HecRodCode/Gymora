@@ -9,6 +9,11 @@ import '../../features/calendar/calendar_screen.dart';
 import '../../features/calendar/presentation/week_plan_screen.dart';
 import '../../features/exercises/presentation/exercise_screen.dart';
 import '../../features/exercises/presentation/exercises_screen.dart';
+import '../../features/photos/domain/progress_photo.dart';
+import '../../features/photos/presentation/photo_camera_screen.dart';
+import '../../features/photos/presentation/photo_comparison_screen.dart';
+import '../../features/photos/presentation/photo_guide_screen.dart';
+import '../../features/photos/presentation/photo_screen.dart';
 import '../../features/progress/presentation/exercise_progress_screen.dart';
 import '../../features/progress/presentation/weights_screen.dart';
 import '../../features/progress/progress_screen.dart';
@@ -141,6 +146,30 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: AppRoutes.weight,
                     builder: (context, state) => const WeightsScreen(),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.guide,
+                    parentNavigatorKey: rootNavigator,
+                    builder: (context, state) => const PhotoGuideScreen(),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.camera,
+                    parentNavigatorKey: rootNavigator,
+                    builder: (context, state) => PhotoCameraScreen(
+                      pose: PhotoPose.values
+                          .asNameMap()[state.uri.queryParameters['pose']],
+                    ),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.comparison,
+                    parentNavigatorKey: rootNavigator,
+                    builder: (context, state) => const PhotoComparisonScreen(),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.photo,
+                    parentNavigatorKey: rootNavigator,
+                    builder: (context, state) =>
+                        PhotoScreen(id: state.pathParameters['photoId']!),
                   ),
                   GoRoute(
                     path: AppRoutes.nestedExercise,

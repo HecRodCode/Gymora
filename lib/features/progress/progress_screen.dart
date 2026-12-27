@@ -4,6 +4,7 @@ import '../../core/day.dart';
 import '../../core/widgets/now_builder.dart';
 import '../../core/widgets/section_picker.dart';
 import '../../core/widgets/tab_page.dart';
+import '../photos/presentation/photos_section.dart';
 import 'presentation/training_section.dart';
 import 'presentation/weight_section.dart';
 
@@ -15,10 +16,10 @@ class ProgressScreen extends StatefulWidget {
   State<ProgressScreen> createState() => _ProgressScreenState();
 }
 
-enum _Section { body, training }
+enum _Section { weight, photos, training }
 
 class _ProgressScreenState extends State<ProgressScreen> {
-  var _section = _Section.body;
+  var _section = _Section.weight;
 
   @override
   Widget build(BuildContext context) => NowBuilder(
@@ -27,14 +28,16 @@ class _ProgressScreenState extends State<ProgressScreen> {
       children: [
         SectionPicker(
           sections: const {
-            _Section.body: 'Mi cuerpo',
-            _Section.training: 'Mis entrenos',
+            _Section.weight: 'Peso',
+            _Section.photos: 'Fotos',
+            _Section.training: 'Entrenos',
           },
           selected: _section,
           onChanged: (section) => setState(() => _section = section),
         ),
         switch (_section) {
-          _Section.body => WeightSection(today: now.dateOnly),
+          _Section.weight => WeightSection(today: now.dateOnly),
+          _Section.photos => PhotosSection(today: now.dateOnly),
           _Section.training => TrainingSection(today: now.dateOnly),
         },
       ],

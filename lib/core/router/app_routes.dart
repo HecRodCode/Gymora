@@ -14,6 +14,10 @@ abstract final class AppRoutes {
   static const routine = 'routines/:id';
   static const editRoutine = 'edit';
   static const weight = 'weight';
+  static const guide = 'photos/guide';
+  static const camera = 'photos/new';
+  static const comparison = 'photos/compare';
+  static const photo = 'photos/:photoId';
 
   static String verifyCodeFor(String email) =>
       Uri(path: verifyCode, queryParameters: {'email': email}).toString();
@@ -33,6 +37,17 @@ abstract final class AppRoutes {
   static const weekPlan = '$calendar/$week';
   static const plans = '$calendar/$plan';
   static const weights = '$progress/$weight';
+  static const photoGuide = '$progress/$guide';
+
+  /// The ones that are missing this month.
+  static const takePhotos = '$progress/$camera';
+  static const comparePhotos = '$progress/$comparison';
+
+  static String photoFor(String id) => '$progress/photos/$id';
+
+  /// Only one, to replace it.
+  static String retakePhoto(String pose) => '$takePhotos?pose=$pose';
+
   static const createRoutine = '$calendar/$newRoutine';
 
   /// [tab] is the one that opens it: [today] or [calendar].
