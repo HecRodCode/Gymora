@@ -109,6 +109,28 @@ abstract final class AppTheme {
           ),
         ),
       ),
+      appBarTheme: AppBarThemeData(
+        backgroundColor: colors.surface,
+        scrolledUnderElevation: 0,
+      ),
+      chipTheme: ChipThemeData(
+        selectedColor: AppColors.yellow,
+        showCheckmark: false,
+        side: WidgetStateBorderSide.resolveWith(
+          (states) => BorderSide(
+            color: states.contains(WidgetState.selected)
+                ? AppColors.yellow
+                : colors.outlineVariant,
+          ),
+        ),
+        labelStyle: text.labelLarge?.copyWith(
+          color: WidgetStateColor.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? AppColors.ink
+                : colors.onSurface,
+          ),
+        ),
+      ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colors.surfaceContainer,
       ),

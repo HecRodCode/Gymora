@@ -1,0 +1,127 @@
+"""Builds the exercise illustrations in assets/exercises/illustrations.
+
+Takes the white figures from Open Exercise Illustrations (CC0), gives them the
+Gymora palette, crops every exercise the same way and paints the working muscle
+in yellow. To add an exercise, add it to muscles.json with the areas to paint in
+the coordinates of the 720 px result, and run the script again.
+
+    python3 -m venv .venv && .venv/bin/pip install numpy pillow scipy
+    .venv/bin/python tool/exercise_illustrations/build.py
+"""
+
+import json
+import urllib.request
+from concurrent.futures import ProcessPoolExecutor
+from io import BytesIO
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+from scipy import ndimage
+
+SOURCE = (
+    "https://raw.githubusercontent.com/hitmanrepo/open-exercise-illustrations/"
+    "2786aefa4b36a08faeca8114e0d1eb0af3ef6732/images"
+)
+HERE = Path(__file__).parent
+CACHE = HERE / ".cache"
+OUTPUT = HERE.parents[1] / "assets/exercises/illustrations"
+SIZE = 720
+
+
+def ramp(stops):
+    """A 256-step color table that goes through the given (lightness, hex) stops."""
+    at = [lightness for lightness, _ in stops]
+    rgb = np.array([[int(c[i : i + 2], 16) for i in (0, 2, 4)] for _, c in stops], float)
+    return np.stack([np.interp(np.arange(256), at, rgb[:, i]) for i in range(3)], 1)
+
+
+# Charcoal with a hint of berry, up to a pure white figure.
+NEUTRAL = ramp([(0, "1D1721"), (34, "231C27"), (55, "453C4A"), (90, "706775"), (130, "A49DA7"), (175, "D8D4DA"), (215, "F6F4F7"), (240, "FFFFFF")])
+YELLOW = ramp([(0, "5A3C08"), (90, "A06F0A"), (140, "CE990D"), (190, "F0BE14"), (225, "FACB20"), (255, "FFDC4A")])
+
+
+def load(source, frame):
+    path = CACHE / f"{source}.{frame}.webp"
+    if not path.exists():
+        with urllib.request.urlopen(f"{SOURCE}/{source}/{frame}.webp", timeout=60) as response:
+            path.write_bytes(response.read())
+    return np.asarray(Image.open(path).convert("L")).astype(float)
+
+
+def square_around(frames):
+    """The square that holds the figure and its equipment in every frame."""
+    found = np.zeros(frames[0].shape, bool)
+    for light in frames:
+        labels, count = ndimage.label(ndimage.binary_opening(light > 58))
+        sizes = ndimage.sum(np.ones_like(light), labels, range(1, count + 1))
+        found |= np.isin(labels, [i for i, size in enumerate(sizes, 1) if size > 150])
+    ys, xs = np.where(found)
+    side = max(np.ptp(xs), np.ptp(ys)) * 1.14
+    return int((xs.min() + xs.max() - side) / 2), int((ys.min() + ys.max() - side) / 2), int(side)
+
+
+def crop(light, square):
+    """Cuts the square, scales it to SIZE and fades what the source cuts off."""
+    left, top, side = square
+    height, width = light.shape
+    x0, y0, x1, y1 = max(left, 0), max(top, 0), min(left + side, width), min(top + side, height)
+    result, fade = np.full((side, side), 10.0), np.zeros((side, side))
+    area = np.s_[y0 - top : y1 - top, x0 - left : x1 - left]
+    result[area] = light[y0:y1, x0:x1]
+    yy, xx = np.mgrid[y0:y1, x0:x1]
+    edge = np.minimum(np.minimum(xx - x0, x1 - 1 - xx), np.minimum(yy - y0, y1 - 1 - yy))
+    fade[area] = np.clip(edge / (side * 0.05), 0, 1)
+    result = 10 + (result - 10) * fade
+    return np.asarray(Image.fromarray(result.astype("float32")).resize((SIZE, SIZE), Image.LANCZOS)).astype(float)
+
+
+def mask(polygons):
+    image = Image.new("L", (SIZE * 2, SIZE * 2))
+    draw = ImageDraw.Draw(image)
+    for polygon in polygons:
+        draw.polygon([(x * 2, y * 2) for x, y in polygon], fill=255)
+    image = image.resize((SIZE, SIZE), Image.LANCZOS).filter(ImageFilter.GaussianBlur(2.2))
+    return np.asarray(image).astype(float) / 255
+
+
+def tone(table, light):
+    light = np.clip(light, 0, 255)
+    low = np.floor(light).astype(int)
+    part = (light - low)[..., None]
+    return table[low] * (1 - part) + table[np.minimum(low + 1, 255)] * part
+
+
+def render(light, areas):
+    soft = ndimage.gaussian_filter(light, 1)
+    skin = mask(areas.get("muscle", [])) * np.clip((soft - 80) / 35, 0, 1)
+    # The shorts cover some muscles: paint those over the fabric.
+    fabric = mask(areas.get("underShorts", [])) * np.clip((soft - 24) / 12, 0, 1) * np.clip((130 - soft) / 40, 0, 1)
+    relief = light - 12 + 1.1 * (light - ndimage.gaussian_filter(light, 16))
+    # Calms the floor so that every picture shares the same background.
+    calm = np.where(light < 34, 10 + (light - 10) * 0.45, light)
+    calm = calm + (light - calm) * np.clip((light - 30) / 14, 0, 1)
+    color = tone(NEUTRAL, calm)
+    for area, table_light, strength in ((fabric, light * 2.7, 0.8), (skin, relief, 1.0)):
+        amount = (area * strength)[..., None]
+        color = color * (1 - amount) + tone(YELLOW, table_light) * amount
+    return Image.fromarray(color.round().clip(0, 255).astype("uint8"))
+
+
+def build(item):
+    exercise, entry = item
+    frames = [load(entry["source"], frame) for frame in entry["frames"]]
+    square = square_around(frames)
+    for index, (light, areas) in enumerate(zip(frames, entry["frames"].values())):
+        render(crop(light, square), areas).save(OUTPUT / f"{exercise}.{index}.webp", quality=84, method=6)
+
+
+def main():
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    CACHE.mkdir(exist_ok=True)
+    with ProcessPoolExecutor(4) as pool:
+        list(pool.map(build, json.loads((HERE / "muscles.json").read_text()).items()))
+
+
+if __name__ == "__main__":
+    main()
