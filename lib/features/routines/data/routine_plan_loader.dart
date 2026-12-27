@@ -15,7 +15,6 @@ List<RoutinePlan> parseRoutinePlans(String json) => [
   for (final plan in jsonDecode(json) as List)
     RoutinePlan(
       name: plan['name'] as String,
-      description: plan['description'] as String,
       routines: [
         for (final routine in plan['routines'] as List)
           Routine(
