@@ -10,6 +10,13 @@ extension Day on DateTime {
 
   DateTime get startOfMonth => DateTime(year, month);
 
+  /// How many days its month has.
+  int get daysInMonth => DateTime(year, month + 1, 0).day;
+
+  /// A time of this day, in minutes since midnight. Negative ones are the day
+  /// before.
+  DateTime atMinute(int minute) => DateTime(year, month, day, 0, minute);
+
   int daysUntil(DateTime other) => DateTime.utc(
     other.year,
     other.month,
