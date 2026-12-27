@@ -18,7 +18,6 @@ const _pictureSide = 720.0;
 /// The files that make up the catalog.
 const exerciseCatalogFiles = [
   '$_folder/catalog.json',
-  '$_folder/extra.json',
   '$_folder/guides_es.json',
   '$_folder/families_es.json',
 ];
@@ -37,12 +36,12 @@ Future<ExerciseCatalog> loadExerciseCatalog(AssetBundle bundle) async {
 
 /// Joins the contents of [exerciseCatalogFiles], in the same order.
 ExerciseCatalog parseExerciseCatalog(List<String> files) {
-  final [catalog, extra, guides, families] = files.map(jsonDecode).toList();
+  final [catalog, guides, families] = files.map(jsonDecode).toList();
   final exercises = {
-    for (final entry in [...catalog as List, ...extra as List])
+    for (final entry in catalog as List)
       entry['id'] as String: _toExercise(
         entry as Map<String, dynamic>,
-        (guides as Map<String, dynamic>)[entry['id']] as Map<String, dynamic>?,
+        (guides as Map<String, dynamic>)[entry['id']] as Map<String, dynamic>,
       ),
   };
 
@@ -70,32 +69,28 @@ ExerciseCatalog parseExerciseCatalog(List<String> files) {
       ),
   ];
   return ExerciseCatalog(
-    [...grouped, ...single]..sort((a, b) {
-      if (a.hasGuide != b.hasGuide) return a.hasGuide ? -1 : 1;
-      return a.name.compareTo(b.name);
-    }),
+    [...grouped, ...single]..sort((a, b) => a.name.compareTo(b.name)),
   );
 }
 
-Exercise _toExercise(Map<String, dynamic> entry, Map<String, dynamic>? guide) {
+Exercise _toExercise(Map<String, dynamic> entry, Map<String, dynamic> guide) {
   final id = entry['id'] as String;
-  final englishName = entry['name'] as String;
   final illustrations = [
-    for (var i = 0; i < (guide?['illustrations'] as int? ?? 0); i++)
+    for (var i = 0; i < (guide['illustrations'] as int); i++)
       '$_folder/illustrations/$id.$i.webp',
   ];
   return Exercise(
     id: id,
-    name: guide?['name'] as String? ?? englishName,
-    englishName: englishName,
+    name: guide['name'] as String,
+    englishName: entry['name'] as String,
     primaryMuscles: _muscles(entry['primaryMuscles']),
     secondaryMuscles: _muscles(entry['secondaryMuscles']),
     equipment: Equipment.fromKey(
-      (guide?['equipment'] ?? entry['equipment']) as String?,
+      (guide['equipment'] ?? entry['equipment']) as String?,
     ),
-    steps: _strings(guide?['steps'] ?? entry['instructions']),
+    steps: _strings(guide['steps']),
     position: [
-      for (final cue in guide?['position'] as List? ?? const [])
+      for (final cue in guide['position'] as List)
         PositionCue(
           title: cue['title'] as String,
           text: cue['text'] as String,
@@ -107,11 +102,10 @@ Exercise _toExercise(Map<String, dynamic> entry, Map<String, dynamic>? guide) {
           ],
         ),
     ],
-    mistakes: _strings(guide?['mistakes']),
+    mistakes: _strings(guide['mistakes']),
     illustrations: illustrations,
-    hasGuide: guide != null,
-    tracksTime: guide?['tracksTime'] as bool? ?? false,
-    perSide: guide?['perSide'] as bool? ?? false,
+    tracksTime: guide['tracksTime'] as bool? ?? false,
+    perSide: guide['perSide'] as bool? ?? false,
   );
 }
 

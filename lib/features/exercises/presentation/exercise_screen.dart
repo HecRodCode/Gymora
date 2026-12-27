@@ -50,9 +50,7 @@ class _Family extends StatefulWidget {
 }
 
 class _FamilyState extends State<_Family> {
-  late ExerciseMethod _method = widget.family.methods.firstWhere(
-    (method) => method.exercise.id == widget.initialId,
-  );
+  late ExerciseMethod _method = widget.family.methodFor(widget.initialId);
 
   @override
   Widget build(BuildContext context) {
@@ -97,17 +95,13 @@ class _FamilyState extends State<_Family> {
             ],
           ),
         ],
-        if (exercise.illustrations.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          MovementPlayer(
-            key: ValueKey(exercise.id),
-            illustrations: exercise.illustrations,
-          ),
-        ],
-        if (exercise.position.isNotEmpty) ...[
-          const _Title('Posición'),
-          PositionGuide(exercise.position),
-        ],
+        const SizedBox(height: 16),
+        MovementPlayer(
+          key: ValueKey(exercise.id),
+          illustrations: exercise.illustrations,
+        ),
+        const _Title('Posición'),
+        PositionGuide(exercise.position),
         const _Title('Músculos que trabaja'),
         _Muscles(exercise.primaryMuscles, main: true),
         if (exercise.secondaryMuscles.isNotEmpty) ...[
@@ -116,37 +110,25 @@ class _FamilyState extends State<_Family> {
           const SizedBox(height: 8),
           _Muscles(exercise.secondaryMuscles),
         ],
-        // The pictures already explain it: the text is there for the details.
-        if (exercise.steps.isNotEmpty && exercise.position.isEmpty) ...[
-          const _Title('Cómo se hace'),
-          _Steps(exercise.steps),
-        ],
-        if (exercise.mistakes.isNotEmpty) ...[
-          const _Title('Errores comunes'),
-          for (final mistake in exercise.mistakes)
-            _Line(
-              marker: Icon(
-                Icons.close,
-                size: 22,
-                color: theme.colorScheme.error,
-              ),
-              text: mistake,
-            ),
-        ],
-        if (exercise.steps.isNotEmpty && exercise.position.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          ExpansionTile(
-            key: ValueKey('steps ${exercise.id}'),
-            tilePadding: EdgeInsets.zero,
-            childrenPadding: const EdgeInsets.only(top: 8),
-            shape: const Border(),
-            title: Text(
-              'Explicación completa',
-              style: theme.textTheme.headlineSmall,
-            ),
-            children: [_Steps(exercise.steps)],
+        const _Title('Errores comunes'),
+        for (final mistake in exercise.mistakes)
+          _Line(
+            marker: Icon(Icons.close, size: 22, color: theme.colorScheme.error),
+            text: mistake,
           ),
-        ],
+        const SizedBox(height: 12),
+        // The pictures already explain it: the text is there for the details.
+        ExpansionTile(
+          key: ValueKey('steps ${exercise.id}'),
+          tilePadding: EdgeInsets.zero,
+          childrenPadding: const EdgeInsets.only(top: 8),
+          shape: const Border(),
+          title: Text(
+            'Explicación completa',
+            style: theme.textTheme.headlineSmall,
+          ),
+          children: [_Steps(exercise.steps)],
+        ),
       ],
     );
   }

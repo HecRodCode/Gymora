@@ -23,7 +23,9 @@ class ExerciseFamily {
   /// The first one is the default.
   final List<ExerciseMethod> methods;
 
-  bool get hasGuide => methods.first.exercise.hasGuide;
+  /// The method with this exercise, which must be in the family.
+  ExerciseMethod methodFor(String exerciseId) =>
+      methods.firstWhere((method) => method.exercise.id == exerciseId);
 
   late final String _searchText = _normalize(name);
 

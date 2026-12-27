@@ -5,9 +5,12 @@ import '../domain/muscle.dart';
 class MuscleFilter extends StatelessWidget {
   const MuscleFilter({
     super.key,
+    required this.groups,
     required this.selected,
     required this.onSelected,
   });
+
+  final Set<MuscleGroup> groups;
 
   /// Null shows every muscle.
   final MuscleGroup? selected;
@@ -21,7 +24,10 @@ class MuscleFilter extends StatelessWidget {
       child: Row(
         spacing: 8,
         children: [
-          for (final group in [null, ...MuscleGroup.values])
+          for (final group in [
+            null,
+            ...MuscleGroup.values.where(groups.contains),
+          ])
             ChoiceChip(
               label: Text(group?.label ?? 'Todos'),
               selected: group == selected,

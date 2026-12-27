@@ -11,18 +11,18 @@ class Exercise {
     required this.secondaryMuscles,
     required this.equipment,
     required this.steps,
-    this.position = const [],
-    this.mistakes = const [],
-    this.illustrations = const [],
-    this.hasGuide = false,
+    required this.position,
+    required this.mistakes,
+    required this.illustrations,
     this.tracksTime = false,
     this.perSide = false,
   });
 
   final String id;
 
-  /// In Spanish when the exercise [hasGuide], in English otherwise.
   final String name;
+
+  /// Only used to search.
   final String englishName;
   final List<Muscle> primaryMuscles;
   final List<Muscle> secondaryMuscles;
@@ -35,9 +35,6 @@ class Exercise {
 
   /// Asset paths, from the start of the movement to its end.
   final List<String> illustrations;
-
-  /// Whether we wrote its guide in Spanish.
-  final bool hasGuide;
 
   /// Measured in seconds instead of repetitions.
   final bool tracksTime;
