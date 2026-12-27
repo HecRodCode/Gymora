@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymora/core/database/app_database.dart';
+import 'package:gymora/core/theme/app_colors.dart';
 import 'package:gymora/features/exercises/presentation/exercise_screen.dart';
 import 'package:gymora/features/exercises/presentation/exercise_tile.dart';
 import 'package:gymora/features/routines/data/routine_repository.dart';
@@ -95,6 +96,7 @@ void main() {
     expect(find.text('2 series de 8'), findsOneWidget);
 
     // There is no weight to repeat yet, so it asks for it.
+    expect(find.text('Pon el peso'), findsOneWidget);
     await tap(tester, find.byTooltip('Marcar Sentadilla'));
     await tap(tester, find.text('Guardar'));
     expect(find.text('Anota el peso.'), findsOneWidget);
@@ -118,7 +120,14 @@ void main() {
     await startLegs(tester);
     await tap(tester, find.text('Terminar entrenamiento'));
     expect(find.text('¿Hiciste todo?'), findsOneWidget);
-    expect(find.text('Sentadilla, Plancha.'), findsOneWidget);
+    // With their weights, to see what is saved.
+    final question = find.byType(AlertDialog);
+    for (final text in ['Sentadilla', '40 kg', 'Plancha']) {
+      expect(
+        find.descendant(of: question, matching: find.text(text)),
+        findsOneWidget,
+      );
+    }
     await tap(tester, find.text('Sí, marcar'));
 
     expect(find.text('Entrenamiento de hoy, listo'), findsOneWidget);
@@ -132,6 +141,7 @@ void main() {
     await open(tester);
     await tap(tester, find.text('Empezar').first);
     await tap(tester, find.text('Terminar entrenamiento'));
+    expect(find.text('Sin peso'), findsOneWidget);
     await tap(tester, find.text('Sí, marcar'));
     await tester.enterText(find.byType(TextField), '30');
     await tap(tester, find.text('Guardar'));
@@ -145,7 +155,13 @@ void main() {
     await tap(tester, find.byTooltip('Marcar Sentadilla'));
     await tap(tester, find.text('Terminar entrenamiento'));
     expect(find.text('¿Hiciste también lo que falta?'), findsOneWidget);
-    expect(find.text('Plancha.'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Sentadilla'),
+      ),
+      findsNothing,
+    );
 
     // Closing the question goes back to the workout.
     await tester.tapAt(const Offset(10, 10));
@@ -169,16 +185,29 @@ void main() {
     expect(await saved(tester), isEmpty);
   });
 
-  testWidgets('goes up when the user wants to', (tester) async {
-    await startLegs(tester, done: [legsBefore, lastLegs]);
-    expect(find.text('40 kg · 2 series de 8'), findsOneWidget);
-    await tap(tester, find.text('Subir a 42,5 kg'));
-    expect(find.text('42,5 kg · 2 series de 8'), findsOneWidget);
+  /// Whether the button stands out.
+  bool isYellow(WidgetTester tester, String tooltip) {
+    final button = find.ancestor(
+      of: find.byTooltip(tooltip),
+      matching: find.byType(IconButton),
+    );
+    final style = tester.widget<IconButton>(button.first).style;
+    return style?.backgroundColor?.resolve({}) == AppColors.yellow;
+  }
+
+  testWidgets('changes the weight on the card', (tester) async {
+    await startLegs(tester);
+    expect(find.text('40 kg'), findsOneWidget);
+    await tap(tester, find.byTooltip('Más peso: Sentadilla'));
+    await tap(tester, find.byTooltip('Más peso: Sentadilla'));
+    expect(find.text('45 kg'), findsOneWidget);
+    await tap(tester, find.byTooltip('Menos peso: Sentadilla'));
+    expect(find.text('42,5 kg'), findsOneWidget);
 
     // It is still there after leaving, for when everything is marked at the end.
     await tap(tester, find.byType(BackButton));
     await tap(tester, find.text('Continuar'));
-    expect(find.text('42,5 kg · 2 series de 8'), findsOneWidget);
+    expect(find.text('42,5 kg'), findsOneWidget);
     await tap(tester, find.text('Terminar entrenamiento'));
     await tap(tester, find.text('Sí, marcar'));
 
@@ -188,25 +217,48 @@ void main() {
     ]);
   });
 
-  testWidgets('keeps the weight when the option is ignored or undone', (
+  testWidgets('writes the weight without marking the exercise', (tester) async {
+    await prepare(tester);
+    await open(tester);
+    await tap(tester, find.text('Empezar').first);
+    await tap(tester, find.text('Pon el peso'));
+    await tester.enterText(find.byType(TextField), '35');
+    await tap(tester, find.text('Guardar'));
+
+    expect(find.text('35 kg'), findsOneWidget);
+    expect((await saved(tester)).single.sets, isEmpty);
+    await tap(tester, find.byTooltip('Marcar Sentadilla'));
+    expect((await saved(tester)).single.sets, [_squat(1, 35), _squat(2, 35)]);
+  });
+
+  testWidgets('starts with a usual weight', (tester) async {
+    await prepare(tester);
+    await open(tester);
+    await tap(tester, find.text('Empezar').first);
+    await tap(tester, find.byTooltip('Más peso: Sentadilla'));
+
+    expect(find.text('20 kg'), findsOneWidget);
+    expect(find.byTooltip('Más peso: Plancha'), findsNothing);
+  });
+
+  testWidgets('says when to go up, until that weight is reached', (
     tester,
   ) async {
     await startLegs(tester, done: [legsBefore, lastLegs]);
-    await tap(tester, find.text('Subir a 42,5 kg'));
-    await tap(tester, find.text('Subir a 42,5 kg'));
-    await tap(tester, find.byTooltip('Marcar Sentadilla'));
+    expect(find.textContaining('Botón amarillo'), findsOneWidget);
+    expect(isYellow(tester, 'Más peso: Sentadilla'), isTrue);
+    expect(isYellow(tester, 'Menos peso: Sentadilla'), isFalse);
 
-    expect(find.text('Subir a 42,5 kg'), findsNothing);
-    expect((await saved(tester)).first.setsOf('Barbell_Squat'), [
-      _squat(1, 40),
-      _squat(2, 40),
-    ]);
+    await tap(tester, find.byTooltip('Más peso: Sentadilla'));
+    expect(find.text('42,5 kg'), findsOneWidget);
+    expect(isYellow(tester, 'Más peso: Sentadilla'), isFalse);
   });
 
-  testWidgets('does not offer more weight after only one time', (tester) async {
+  testWidgets('does not say to go up after only one time', (tester) async {
     await startLegs(tester);
 
-    expect(find.textContaining('Subir a'), findsNothing);
+    expect(find.textContaining('Botón amarillo'), findsNothing);
+    expect(isYellow(tester, 'Más peso: Sentadilla'), isFalse);
   });
 
   testWidgets('writes down sets that were different', (tester) async {
@@ -283,6 +335,7 @@ void main() {
 
   testWidgets('adds another exercise', (tester) async {
     await startLegs(tester);
+    await tester.scrollUntilVisible(find.text('Agregar ejercicio'), 200);
     await tap(tester, find.text('Agregar ejercicio'));
     await tester.enterText(find.byType(TextField), 'goblet');
     await tester.pumpAndSettle();

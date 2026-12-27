@@ -1,11 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gymora/features/workouts/data/heavier_exercises_store.dart';
+import 'package:gymora/features/exercises/domain/equipment.dart';
+import 'package:gymora/features/workouts/data/chosen_weights_store.dart';
 import 'package:gymora/features/workouts/domain/weight_increase.dart';
+import 'package:gymora/features/workouts/domain/weight_steps.dart';
 import 'package:gymora/features/workouts/domain/workout.dart';
 import 'package:gymora/features/workouts/domain/workout_item.dart';
-import 'package:gymora/features/workouts/presentation/workout_text.dart';
 
 import '../../support/pump_app.dart';
 
@@ -30,27 +31,26 @@ void main() {
     ],
   );
 
-  /// The weights to try for a goal of 2 sets of 8.
-  List<double>? heavier(String id, List<ExerciseSession> lastTimes) =>
-      heavierSets(
-        WorkoutItem(exerciseId: id, targetSets: 2, targetReps: 8),
-        exercise: testCatalog.familyOf(id)!.methodFor(id).exercise,
-        lastTimes: lastTimes,
-        day: today,
-      )?.map((set) => set.weightKg).toList();
+  /// The weight to try for a goal of 2 sets of 8.
+  double? next(String id, List<ExerciseSession> lastTimes) => nextWeight(
+    WorkoutItem(exerciseId: id, targetSets: 2, targetReps: 8),
+    exercise: testCatalog.familyOf(id)!.methodFor(id).exercise,
+    lastTimes: lastTimes,
+    day: today,
+  );
 
   /// The next weight after doing everything twice with this one.
-  double? after(String id, double kg) => heavier(id, [
+  double? after(String id, double kg) => next(id, [
     session(id, [(8, kg), (8, kg)]),
     session(id, [(8, kg), (8, kg)], daysAgo: 7),
-  ])?.first;
+  ]);
 
   group('more weight', () {
     final done = session(_barbell, [(8, 40), (8, 40)]);
 
     test('comes after reaching the goal twice in a row', () {
-      expect(heavier(_barbell, [done, done]), [42.5, 42.5]);
-      expect(heavier(_barbell, [done]), isNull);
+      expect(next(_barbell, [done, done]), 42.5);
+      expect(next(_barbell, [done]), isNull);
     });
 
     test('waits when some repetitions or sets were missing', () {
@@ -59,28 +59,28 @@ void main() {
         session(_barbell, [(8, 40)]),
       ];
       for (final other in missing) {
-        expect(heavier(_barbell, [other, done]), isNull);
-        expect(heavier(_barbell, [done, other]), isNull);
+        expect(next(_barbell, [other, done]), isNull);
+        expect(next(_barbell, [done, other]), isNull);
       }
     });
 
     test('waits for the new weight to be done twice too', () {
-      final next = session(_barbell, [(8, 42.5), (8, 42.5)]);
+      final raised = session(_barbell, [(8, 42.5), (8, 42.5)]);
 
-      expect(heavier(_barbell, [next, done]), isNull);
-      expect(heavier(_barbell, [next, next]), [45, 45]);
+      expect(next(_barbell, [raised, done]), isNull);
+      expect(next(_barbell, [raised, raised]), 45);
     });
 
-    test('goes up in every set when they are different', () {
+    test('is the one of the heaviest set', () {
       final sets = session(_barbell, [(10, 40), (8, 50), (6, 60)]);
 
-      expect(heavier(_barbell, [sets, sets]), [42.5, 52.5]);
+      expect(next(_barbell, [sets, sets]), 52.5);
     });
 
     test('is not for coming back after a long pause', () {
       final before = session(_barbell, [(8, 40), (8, 40)], daysAgo: 30);
 
-      expect(heavier(_barbell, [before, before]), isNull);
+      expect(next(_barbell, [before, before]), isNull);
     });
 
     test('is the next one that a gym usually has', () {
@@ -103,27 +103,66 @@ void main() {
     });
   });
 
-  test('says what to do', () {
-    String text(double kg, {bool isAssisted = false}) =>
-        heavierText(session(_barbell, [(8, kg)]).sets, isAssisted: isAssisted);
+  group('the steps of the buttons', () {
+    test('start with a usual weight', () {
+      expect(moreWeight(null, Equipment.barbell), 20);
+      expect(moreWeight(null, Equipment.dumbbell), 5);
+      expect(moreWeight(null, Equipment.machine), 10);
+    });
 
-    expect(text(42.5), 'Subir a 42,5 kg');
-    expect(text(25, isAssisted: true), 'Bajar la ayuda a 25 kg');
-    expect(text(0, isAssisted: true), 'Hacerlo sin ayuda');
+    test('come back to the same weight', () {
+      for (final (kg, equipment) in [
+        (40.0, Equipment.barbell),
+        (6.0, Equipment.dumbbell),
+        (10.0, Equipment.dumbbell),
+        (12.0, Equipment.dumbbell),
+        (15.0, Equipment.cable),
+        (20.0, Equipment.machine),
+      ]) {
+        final more = moreWeight(kg, equipment);
+        expect(more, greaterThan(kg));
+        expect(lessWeight(more, equipment), kg, reason: '$kg $equipment');
+      }
+    });
+
+    test('stay between nothing and the limit', () {
+      expect(lessWeight(1, Equipment.barbell), 0);
+      expect(
+        moreWeight(WorkoutSet.maxWeightKg, Equipment.barbell),
+        WorkoutSet.maxWeightKg,
+      );
+    });
   });
 
-  test('what was chosen is only for its workout', () {
+  test('changing the weight keeps the difference between sets', () {
+    const item = WorkoutItem(
+      exerciseId: _barbell,
+      targetSets: 2,
+      targetReps: 8,
+    );
+    List<double> weights(double kg, {List<WorkoutSet>? suggested}) => [
+      for (final set in setsWithWeight(kg, item, suggested: suggested))
+        set.weightKg,
+    ];
+    final different = session(_barbell, [(8, 40), (8, 50)]).sets;
+
+    expect(weights(30), [30, 30]);
+    expect(weights(55, suggested: different), [45, 55]);
+    expect(weights(5, suggested: different), [0, 5]);
+  });
+
+  test('the chosen weights are only for their workout', () {
     final folder = Directory.systemTemp.createTempSync('gymora');
     addTearDown(() => folder.deleteSync(recursive: true));
-    expect(HeavierExercisesStore(folder).read().of('1'), isEmpty);
+    expect(ChosenWeightsStore(folder).read().of('1'), isEmpty);
 
-    HeavierExercisesStore(folder)
-        .write(const HeavierExercises(workoutId: '1', exerciseIds: {_barbell}));
-    final saved = HeavierExercisesStore(folder).read();
-    expect(saved.of('1'), {_barbell});
+    ChosenWeightsStore(folder)
+        .write(const ChosenWeights(workoutId: '1', weights: {_barbell: 42.5}));
+    final saved = ChosenWeightsStore(folder).read();
+    expect(saved.of('1'), {_barbell: 42.5});
     expect(saved.of('2'), isEmpty);
 
-    File('${folder.path}/heavier_exercises.json').writeAsStringSync('{');
-    expect(HeavierExercisesStore(folder).read().of('1'), isEmpty);
+    File('${folder.path}/chosen_weights.json').writeAsStringSync('{');
+    expect(ChosenWeightsStore(folder).read().of('1'), isEmpty);
   });
 }
