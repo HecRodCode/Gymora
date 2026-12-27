@@ -22,7 +22,7 @@ class ChartColors {
     final isDark = theme.brightness == Brightness.dark;
     return ChartColors(
       selected: isDark ? AppColors.yellow : AppColors.berry,
-      rest: isDark ? AppColors.plumDeep : AppColors.plumMid,
+      rest: isDark ? AppColors.darkChart : AppColors.lightChart,
       grid: colors.outlineVariant,
       surface: colors.surfaceContainer,
       text: colors.onSurface,

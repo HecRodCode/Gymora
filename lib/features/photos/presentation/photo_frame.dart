@@ -47,7 +47,7 @@ class Picture extends StatelessWidget {
       errorBuilder: (context, _, _) => const Center(
         child: Icon(
           Icons.image_not_supported_outlined,
-          color: AppColors.plumBright,
+          color: AppColors.darkMuted,
         ),
       ),
     ),

@@ -7,6 +7,7 @@ abstract final class AppTheme {
   static const _buttonSize = Size.fromHeight(52);
   static final _inputBorder = OutlineInputBorder(
     borderRadius: BorderRadius.circular(12),
+    borderSide: BorderSide.none,
   );
   static final _buttonShape = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(12),
@@ -16,14 +17,19 @@ abstract final class AppTheme {
     accent: AppColors.berry,
     colors: ColorScheme.fromSeed(
       seedColor: AppColors.berry,
+      // Grays without a tint.
+      dynamicSchemeVariant: DynamicSchemeVariant.monochrome,
       primary: AppColors.berry,
       onPrimary: AppColors.white,
       secondary: AppColors.yellow,
       onSecondary: AppColors.ink,
-      surface: AppColors.mist,
+      surface: AppColors.white,
       onSurface: AppColors.ink,
-      onSurfaceVariant: AppColors.plum,
-      surfaceContainer: AppColors.white,
+      onSurfaceVariant: AppColors.lightMuted,
+      surfaceContainer: AppColors.lightCard,
+      surfaceContainerHigh: AppColors.white,
+      outline: AppColors.lightChart,
+      outlineVariant: AppColors.lightLine,
     ),
   );
 
@@ -32,14 +38,18 @@ abstract final class AppTheme {
     colors: ColorScheme.fromSeed(
       seedColor: AppColors.berry,
       brightness: Brightness.dark,
+      dynamicSchemeVariant: DynamicSchemeVariant.monochrome,
       primary: AppColors.berryVivid,
       onPrimary: AppColors.white,
       secondary: AppColors.yellow,
       onSecondary: AppColors.ink,
-      surface: AppColors.night,
-      onSurface: AppColors.mist,
-      onSurfaceVariant: AppColors.plumBright,
-      surfaceContainer: AppColors.nightRaised,
+      surface: AppColors.black,
+      onSurface: AppColors.lightCard,
+      onSurfaceVariant: AppColors.darkMuted,
+      surfaceContainer: AppColors.darkCard,
+      surfaceContainerHigh: AppColors.darkRaised,
+      outline: AppColors.darkChart,
+      outlineVariant: AppColors.darkLine,
     ),
   );
 
@@ -64,6 +74,12 @@ abstract final class AppTheme {
           fontWeight: FontWeight.w700,
           height: 1.05,
         ),
+        headlineMedium: text.headlineMedium?.copyWith(
+          fontFamily: _displayFont,
+          fontSize: 34,
+          fontWeight: FontWeight.w700,
+          height: 1.1,
+        ),
         headlineSmall: text.headlineSmall?.copyWith(
           fontFamily: _displayFont,
           fontSize: 26,
@@ -85,10 +101,11 @@ abstract final class AppTheme {
           shape: _buttonShape,
           textStyle: buttonText,
           foregroundColor: colors.onSurface,
+          side: BorderSide(color: colors.outlineVariant),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: accent),
+        style: TextButton.styleFrom(foregroundColor: colors.onSurface),
       ),
       textSelectionTheme: TextSelectionThemeData(
         cursorColor: accent,
@@ -97,7 +114,7 @@ abstract final class AppTheme {
       ),
       inputDecorationTheme: InputDecorationThemeData(
         filled: true,
-        fillColor: colors.surfaceContainer,
+        fillColor: soft,
         border: _inputBorder,
         focusedBorder: _inputBorder.copyWith(
           borderSide: BorderSide(color: accent, width: 2),
@@ -115,19 +132,15 @@ abstract final class AppTheme {
         scrolledUnderElevation: 0,
       ),
       chipTheme: ChipThemeData(
-        selectedColor: AppColors.yellow,
+        backgroundColor: soft,
+        selectedColor: colors.onSurface,
         showCheckmark: false,
-        side: WidgetStateBorderSide.resolveWith(
-          (states) => BorderSide(
-            color: states.contains(WidgetState.selected)
-                ? AppColors.yellow
-                : colors.outlineVariant,
-          ),
-        ),
+        side: BorderSide.none,
+        shape: const StadiumBorder(),
         labelStyle: text.labelLarge?.copyWith(
           color: WidgetStateColor.resolveWith(
             (states) => states.contains(WidgetState.selected)
-                ? AppColors.ink
+                ? colors.surface
                 : colors.onSurface,
           ),
         ),
@@ -135,19 +148,22 @@ abstract final class AppTheme {
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
           minimumSize: const Size.fromHeight(44),
+          backgroundColor: soft,
           foregroundColor: colors.onSurface,
-          selectedForegroundColor: AppColors.ink,
-          selectedBackgroundColor: AppColors.yellow,
-          side: BorderSide(color: colors.outlineVariant),
+          selectedForegroundColor: colors.surface,
+          selectedBackgroundColor: colors.onSurface,
+          side: BorderSide.none,
           textStyle: buttonText,
         ),
       ),
-      dialogTheme: DialogThemeData(backgroundColor: colors.surfaceContainer),
+      dialogTheme: DialogThemeData(
+        backgroundColor: colors.surfaceContainerHigh,
+      ),
       datePickerTheme: DatePickerThemeData(
-        backgroundColor: colors.surfaceContainer,
+        backgroundColor: colors.surfaceContainerHigh,
       ),
       timePickerTheme: TimePickerThemeData(
-        backgroundColor: colors.surfaceContainer,
+        backgroundColor: colors.surfaceContainerHigh,
         dialBackgroundColor: soft,
         hourMinuteColor: WidgetStateColor.resolveWith(
           (states) =>
@@ -160,28 +176,24 @@ abstract final class AppTheme {
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: colors.surfaceContainer,
+        backgroundColor: colors.surfaceContainerHigh,
       ),
       navigationBarTheme: NavigationBarThemeData(
-        height: 72,
+        height: 60,
+        // Each tab already has its name as a title. Holding an icon shows it, and
+        // screen readers say it.
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
         elevation: 0,
         // The floating bar paints the background.
         backgroundColor: Colors.transparent,
-        indicatorColor: AppColors.yellow,
+        indicatorColor: Colors.transparent,
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
             color: states.contains(WidgetState.selected)
-                ? AppColors.ink
-                : colors.onSurfaceVariant,
+                ? accent
+                : colors.onSurface,
           ),
         ),
-        labelTextStyle: WidgetStateProperty.resolveWith((states) {
-          final selected = states.contains(WidgetState.selected);
-          return text.labelMedium?.copyWith(
-            color: selected ? colors.onSurface : colors.onSurfaceVariant,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-          );
-        }),
       ),
     );
   }
