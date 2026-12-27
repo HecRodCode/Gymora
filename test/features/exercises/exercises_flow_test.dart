@@ -45,7 +45,7 @@ void main() {
 
     await tester.tap(find.widgetWithText(ChoiceChip, 'Pecho'));
     await tester.pumpAndSettle();
-    expect(find.text('Aperturas en máquina'), findsOneWidget);
+    expect(find.text('Aperturas de pecho'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'sentadilla');
     await tester.pumpAndSettle();
@@ -53,15 +53,15 @@ void main() {
 
     await tester.tap(find.widgetWithText(ChoiceChip, 'Todos'));
     await tester.pumpAndSettle();
-    expect(find.text('Sentadilla con barra'), findsOneWidget);
+    expect(find.text('Sentadilla'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Borrar búsqueda'));
     await tester.pumpAndSettle();
-    expect(find.text('Aperturas en máquina'), findsOneWidget);
+    expect(find.text('Aperturas de pecho'), findsOneWidget);
   });
 
   testWidgets('shows how to do an exercise and goes back', (tester) async {
-    await _openExercise(tester, 'Remo con mancuerna');
+    await _openExercise(tester, 'Remo inclinado');
 
     expect(find.text('Mancuernas · repeticiones por lado'), findsOneWidget);
     await tester.scrollUntilVisible(
@@ -76,8 +76,62 @@ void main() {
     expect(find.text('Con guía en español'), findsOneWidget);
   });
 
+  testWidgets('changes the method inside the exercise', (tester) async {
+    await _openExercise(tester, 'Curl femoral');
+    expect(_isSelected(tester, 'Sentado'), isTrue);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'De pie'));
+    await tester.pumpAndSettle();
+
+    expect(_isSelected(tester, 'De pie'), isTrue);
+    expect(find.text('Máquina · repeticiones por lado'), findsOneWidget);
+  });
+
+  testWidgets('explains the position with pictures and hides the text', (
+    tester,
+  ) async {
+    await _openExercise(tester, 'Plancha');
+    final list = find.byType(Scrollable).last;
+
+    await tester.scrollUntilVisible(
+      find.text('4. Pies'),
+      300,
+      scrollable: list,
+    );
+    await tester.scrollUntilVisible(
+      find.text('Explicación completa'),
+      300,
+      scrollable: list,
+    );
+    expect(find.textContaining('respira normal'), findsNothing);
+
+    await tester.ensureVisible(find.text('Explicación completa'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Explicación completa'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('respira normal'), findsOneWidget);
+  });
+
+  testWidgets('the navigation bar does not cover the end of an exercise', (
+    tester,
+  ) async {
+    await _openExercise(tester, 'Plancha');
+
+    await tester.fling(
+      find.byType(ListView).last,
+      const Offset(0, -5000),
+      9000,
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getBottomLeft(find.text('Explicación completa')).dy,
+      lessThan(tester.getTopLeft(find.byType(NavigationBar)).dy),
+    );
+  });
+
   testWidgets('plays the movement until it is paused', (tester) async {
-    await _openExercise(tester, 'Hip thrust con barra');
+    await _openExercise(tester, 'Hip thrust');
     final wasAtStart = _isSelected(tester, 'Inicio');
 
     await tester.pump(const Duration(milliseconds: 1400));
@@ -97,7 +151,7 @@ void main() {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
-    await _openExercise(tester, 'Hip thrust con barra');
+    await _openExercise(tester, 'Hip thrust');
 
     await tester.pump(const Duration(seconds: 5));
     expect(_isSelected(tester, 'Inicio'), isTrue);
