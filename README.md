@@ -18,7 +18,6 @@ Es un proyecto personal y abierto: puedes clonarlo, usarlo con tu propia base de
 - Cada ejercicio muestra en grande el peso de la última vez, con − y + para cambiarlo, y se marca con un toque. También puedes marcar todo al terminar.
 - Cuando logras lo mismo dos veces seguidas, el + se pone amarillo: es hora de subir de peso.
 - Si las series fueron distintas, se anotan una por una.
-- Modo claro u oscuro con un toque, o el mismo del teléfono.
 
 ### Calendario
 - Rutinas propias, desde cero o a partir de unas ya listas de 2, 3 o 4 días.
@@ -38,6 +37,11 @@ Es un proyecto personal y abierto: puedes clonarlo, usarlo con tu propia base de
 - Varios métodos para cada uno: barra, mancuernas, máquina o polea.
 - Pasos para hacerlo bien y errores comunes.
 - Músculos que trabaja.
+
+### Tu cuenta
+- Modo claro u oscuro con un toque, o el mismo del teléfono.
+- Ajustes de entrenamiento según lo que hay en tu gym.
+- Los ajustes se guardan en tu cuenta y vuelven al cambiar de teléfono.
 
 ### Avisos
 - Antes de ir al gym, con la rutina del día, y después si se te olvidó marcarla.
@@ -139,8 +143,7 @@ Si `GOOGLE_WEB_CLIENT_ID` está vacío, el botón no aparece. Para activarlo:
 | Las rutinas listas | `assets/routines/plans_es.json` |
 | Los ejercicios y sus métodos | `assets/exercises`, explicado en su [README](assets/exercises/README.md) |
 | El calentamiento | `assets/exercises/warm_up_es.json` |
-| Cuándo subir de peso | `lib/features/workouts/domain/weight_increase.dart` |
-| Cuánto cambia el peso con − y + | `lib/features/workouts/domain/weight_steps.dart` |
+| Cuándo subir de peso, cuánto cambia con − y +, y si sale el calentamiento | En la app: Tu cuenta > Entrenamiento. Los valores automáticos están en `lib/features/workouts/domain/weight_steps.dart` |
 | Las figuras y los músculos marcados | `tool/exercise_illustrations` |
 | Las figuras y siluetas de las fotos | `tool/exercise_illustrations/poses.py` |
 | Las horas de los avisos | En la app: Tu cuenta > Avisos. Las iniciales están en `lib/features/reminders/domain/reminder_settings.dart` |
