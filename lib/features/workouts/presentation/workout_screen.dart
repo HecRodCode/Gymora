@@ -16,6 +16,7 @@ import '../../routines/presentation/exercise_picker_screen.dart';
 import '../../routines/presentation/routine_providers.dart';
 import '../../warm_up/presentation/warm_up_card.dart';
 import '../domain/suggestions.dart';
+import '../domain/weight_increase.dart';
 import '../domain/workout.dart';
 import '../domain/workout_item.dart';
 import 'sets_sheet.dart';
@@ -31,7 +32,7 @@ class WorkoutScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final workout = ref.watch(workoutProvider(id));
-    final lastTime = ref.watch(lastTimeProvider(id)).value;
+    final lastTimes = ref.watch(lastTimesProvider(id)).value;
     final routines = ref.watch(routinesProvider).value;
     final catalog = ref.watch(exerciseCatalogProvider).value;
 
@@ -47,14 +48,14 @@ class WorkoutScreen extends ConsumerWidget {
         ),
       );
     }
-    return switch ((workout.value, lastTime, routines, catalog)) {
-      (final workout?, final lastTime?, final routines?, final catalog?) =>
+    return switch ((workout.value, lastTimes, routines, catalog)) {
+      (final workout?, final lastTimes?, final routines?, final catalog?) =>
         _Workout(
           workout: workout,
           routine: routines
               .where((routine) => routine.id == workout.routineId)
               .firstOrNull,
-          lastTime: lastTime,
+          lastTimes: lastTimes,
           catalog: catalog,
         ),
       _ => Scaffold(
@@ -69,7 +70,7 @@ class _Workout extends ConsumerStatefulWidget {
   const _Workout({
     required this.workout,
     required this.routine,
-    required this.lastTime,
+    required this.lastTimes,
     required this.catalog,
   });
 
@@ -77,7 +78,7 @@ class _Workout extends ConsumerStatefulWidget {
 
   /// Null when it was deleted.
   final Routine? routine;
-  final Map<String, List<WorkoutSet>> lastTime;
+  final Map<String, List<ExerciseSession>> lastTimes;
   final ExerciseCatalog catalog;
 
   @override
@@ -106,13 +107,33 @@ class _WorkoutState extends ConsumerState<_Workout> {
       'Ejercicio no disponible';
 
   List<WorkoutSet> _lastTimeOf(WorkoutItem item) =>
-      widget.lastTime[item.exerciseId] ?? const [];
+      widget.lastTimes[item.exerciseId]?.first.sets ?? const [];
 
-  List<WorkoutSet>? _suggestedFor(WorkoutItem item) => suggestedSets(
-    item,
-    lastTime: _lastTimeOf(item),
-    usesBodyWeight: _exerciseOf(item)?.equipment == Equipment.bodyOnly,
-  );
+  /// Null when it is not time for more weight.
+  List<WorkoutSet>? _heavierFor(WorkoutItem item) =>
+      switch ((_exerciseOf(item), widget.lastTimes[item.exerciseId])) {
+        (final exercise?, final lastTimes?) => heavierSets(
+          item,
+          exercise: exercise,
+          lastTimes: lastTimes,
+          day: widget.workout.day,
+        ),
+        _ => null,
+      };
+
+  bool _isHeavier(WorkoutItem item) => ref
+      .read(heavierExercisesProvider)
+      .of(widget.workout.id)
+      .contains(item.exerciseId);
+
+  /// What marking it saves. Null when the weight is unknown.
+  List<WorkoutSet>? _suggestedFor(WorkoutItem item) =>
+      (_isHeavier(item) ? _heavierFor(item) : null) ??
+      suggestedSets(
+        item,
+        lastTime: _lastTimeOf(item),
+        usesBodyWeight: _exerciseOf(item)?.equipment == Equipment.bodyOnly,
+      );
 
   Future<void> _save(WorkoutItem item, List<WorkoutSet> sets) async => ref
       .read(workoutRepositoryProvider)
@@ -238,6 +259,15 @@ class _WorkoutState extends ConsumerState<_Workout> {
     final (:done, :total) = workoutProgress(items, workout);
     final theme = Theme.of(context);
     final now = DateTime.now();
+    ref.watch(heavierExercisesProvider);
+    final muted = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    final heavier = {
+      if (workout.finishedAt == null)
+        for (final item in items)
+          if (!item.isDoneIn(workout)) item: ?_heavierFor(item),
+    };
 
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
@@ -271,10 +301,15 @@ class _WorkoutState extends ConsumerState<_Workout> {
                   ? 'Marca cada ejercicio cuando lo termines, o todos al '
                         'final. Tócalo si cambiaste el peso o las series.'
                   : 'Toca un ejercicio para corregirlo.',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+              style: muted,
             ),
+            if (heavier.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Si ves un botón para subir, ya lo lograste 2 veces seguidas.',
+                style: muted,
+              ),
+            ],
             const SizedBox(height: 16),
             // It is late for that on a past day.
             if (widget.routine case final routine?
@@ -288,6 +323,11 @@ class _WorkoutState extends ConsumerState<_Workout> {
                 family: widget.catalog.familyOf(item.exerciseId),
                 sets: workout.setsOf(item.exerciseId),
                 suggested: _suggestedFor(item),
+                heavier: heavier[item],
+                isHeavier: _isHeavier(item),
+                onHeavier: (isHeavier) => ref
+                    .read(heavierExercisesProvider.notifier)
+                    .choose(workout.id, item.exerciseId, isHeavier: isHeavier),
                 onEdit: () => _edit(item),
                 onToggle: () => _toggle(item),
                 onShowGuide: () => _showGuide(item),

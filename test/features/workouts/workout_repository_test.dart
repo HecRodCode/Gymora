@@ -121,7 +121,7 @@ void main() {
     expect(row.deletedAt, isNotNull);
   });
 
-  test('finds what was lifted the last time', () async {
+  test('finds what was lifted the last times', () async {
     Future<String> workout(int day, List<WorkoutSet> sets) async {
       now = DateTime(2026, 12, day, 18);
       final id = await repository.start(routineId: null);
@@ -141,9 +141,16 @@ void main() {
     final current = await workout(12, [squat(1, 50)]);
     await workout(15, [squat(1, 60)]);
 
-    expect(await repository.watchLastTime(current).first, {
-      'Barbell_Squat': [squat(1, 40), squat(2, 45)],
-      'Barbell_Curl': [curl],
-    });
+    final lastTimes = await repository.watchLastTimes(current).first;
+    expect(lastTimes.keys, unorderedEquals(['Barbell_Squat', 'Barbell_Curl']));
+    final squats = lastTimes['Barbell_Squat']!;
+    expect(squats.map((s) => s.day.day), [5, 1]);
+    expect(squats.first.sets, [squat(1, 40), squat(2, 45)]);
+    expect(squats.last.sets, [squat(1, 30), squat(2, 30)]);
+    // The day it was not done does not count.
+    expect(lastTimes['Barbell_Curl']!.single.day.day, 1);
+
+    final onlyLast = await repository.watchLastTimes(current, count: 1).first;
+    expect(onlyLast['Barbell_Squat'], hasLength(1));
   });
 }
