@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/day.dart';
 import '../../../core/files/photo_files_provider.dart';
+import '../../../core/settings/setting_notifier.dart';
 import '../../calendar/presentation/plan_providers.dart';
 import '../../exercises/presentation/exercise_providers.dart';
 import '../../photos/presentation/photo_providers.dart';
@@ -15,7 +16,6 @@ import '../../routines/presentation/routine_providers.dart';
 import '../../workouts/presentation/workout_providers.dart';
 import '../data/local_notifications.dart';
 import '../data/phone_notifications.dart';
-import '../data/reminder_settings_store.dart';
 import '../domain/plan_reminders.dart';
 import '../domain/reminder.dart';
 import '../domain/reminder_settings.dart';
@@ -30,19 +30,32 @@ final reminderSettingsProvider =
       ReminderSettingsNotifier.new,
     );
 
-class ReminderSettingsNotifier extends Notifier<ReminderSettings> {
-  late ReminderSettingsStore _store;
+class ReminderSettingsNotifier extends SettingNotifier<ReminderSettings> {
+  @override
+  String get name => 'reminders';
 
   @override
-  ReminderSettings build() {
-    _store = ReminderSettingsStore(ref.watch(storageProvider));
-    return _store.read();
-  }
+  ReminderSettings get initial => const ReminderSettings();
 
-  void save(ReminderSettings settings) {
-    state = settings;
-    _store.write(settings);
-  }
+  @override
+  Map<String, Object?> encode(ReminderSettings value) => value.toJson();
+
+  @override
+  ReminderSettings decode(Map<String, Object?> json) =>
+      ReminderSettings.fromJson(json);
+
+  // Each phone needs its own permission, so a new one asks again.
+  @override
+  Map<String, Object?> toAccount(ReminderSettings value) =>
+      value.toJson()..remove(_isOn);
+
+  @override
+  ReminderSettings fromAccount(
+    Map<String, Object?> json,
+    ReminderSettings current,
+  ) => decode({...json, _isOn: current.isOn});
+
+  static const _isOn = 'isOn';
 
   void turn(ReminderKind kind, {required bool isOn}) => save(
     state.copyWith(

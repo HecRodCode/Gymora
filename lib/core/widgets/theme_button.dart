@@ -15,7 +15,7 @@ class ThemeButton extends ConsumerWidget {
       icon: Icon(isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
       onPressed: () => ref
           .read(themeModeProvider.notifier)
-          .choose(isDark ? ThemeMode.light : ThemeMode.dark),
+          .save(isDark ? ThemeMode.light : ThemeMode.dark),
     );
   }
 }

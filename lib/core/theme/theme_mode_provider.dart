@@ -1,28 +1,24 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../files/json_file.dart';
-import '../files/photo_files_provider.dart';
+import '../settings/setting_notifier.dart';
 
-/// Light, dark or the one of the phone. Remembered on this phone.
+/// Light, dark or the one of the phone.
 final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
   ThemeModeNotifier.new,
 );
 
-class ThemeModeNotifier extends Notifier<ThemeMode> {
-  late JsonFile _file;
+class ThemeModeNotifier extends SettingNotifier<ThemeMode> {
+  @override
+  String get name => 'theme';
 
   @override
-  ThemeMode build() {
-    _file = JsonFile(ref.watch(storageProvider), 'theme.json');
-    return _file.read(
-          (json) => ThemeMode.values.byName(json['mode']! as String),
-        ) ??
-        ThemeMode.system;
-  }
+  ThemeMode get initial => ThemeMode.system;
 
-  void choose(ThemeMode mode) {
-    state = mode;
-    _file.write({'mode': mode.name});
-  }
+  @override
+  Map<String, Object?> encode(ThemeMode value) => {'mode': value.name};
+
+  @override
+  ThemeMode decode(Map<String, Object?> json) =>
+      ThemeMode.values.byName(json['mode']! as String);
 }

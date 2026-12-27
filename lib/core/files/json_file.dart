@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-/// Something small that belongs to this phone, so it is not uploaded.
+/// Something small that has to be ready as soon as the app opens.
 class JsonFile {
   JsonFile(Directory storage, String name)
     : _file = File('${storage.path}/$name');
