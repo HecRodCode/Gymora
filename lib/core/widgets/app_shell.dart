@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,7 +14,7 @@ class AppShell extends StatelessWidget {
 
   /// Space that a tab leaves at its end so that the bar does not cover it.
   static double endSpaceOf(BuildContext context) =>
-      32 + MediaQuery.paddingOf(context).bottom;
+      12 + MediaQuery.paddingOf(context).bottom;
 
   void _selectTab(int index) {
     // Tapping the active tab returns it to its first screen.
@@ -58,35 +60,60 @@ class AppShell extends StatelessWidget {
 class _FloatingBar extends StatelessWidget {
   const _FloatingBar({required this.child});
 
+  /// Height over the bar where the content starts to fade.
+  static const _fade = 24.0;
+
+  static const _gap = 12.0;
+
+  /// Android reserves 48 for its buttons and about half of that for gestures.
+  static const _maxGestureArea = 40.0;
+
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      // Fades the content so that no cut text shows below the bar.
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          stops: const [0, 0.7],
-          colors: [colors.surface.withValues(alpha: 0), colors.surface],
-        ),
-      ),
-      child: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-        child: Material(
-          color: colors.surfaceContainer,
-          elevation: 6,
-          shadowColor: AppColors.ink.withValues(alpha: 0.5),
-          clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
-            side: BorderSide(color: colors.outlineVariant),
+    final systemArea = MediaQuery.paddingOf(context).bottom;
+    return Stack(
+      children: [
+        // Hides the content behind, so that no cut text shows around the bar.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0, 0.4],
+                  colors: [colors.surface.withValues(alpha: 0), colors.surface],
+                ),
+              ),
+            ),
           ),
-          child: child,
         ),
-      ),
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              _fade,
+              16,
+              // The area for gestures looks empty, so it is already a gap.
+              systemArea > _maxGestureArea
+                  ? _gap
+                  : math.max(_gap - systemArea, 0),
+            ),
+            child: Material(
+              color: colors.surfaceContainer,
+              elevation: 3,
+              shadowColor: AppColors.ink.withValues(alpha: 0.3),
+              clipBehavior: Clip.antiAlias,
+              borderRadius: BorderRadius.circular(28),
+              child: child,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
