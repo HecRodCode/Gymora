@@ -17,6 +17,7 @@ import '../../features/photos/presentation/photo_screen.dart';
 import '../../features/progress/presentation/exercise_progress_screen.dart';
 import '../../features/progress/presentation/weights_screen.dart';
 import '../../features/progress/progress_screen.dart';
+import '../../features/reminders/presentation/reminders_screen.dart';
 import '../../features/routines/presentation/plans_screen.dart';
 import '../../features/routines/presentation/routine_editor_screen.dart';
 import '../../features/routines/presentation/routine_screen.dart';
@@ -105,6 +106,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.today,
                 builder: (context, state) => const TodayScreen(),
                 routes: [
+                  GoRoute(
+                    path: AppRoutes.reminder,
+                    parentNavigatorKey: rootNavigator,
+                    builder: (context, state) => const RemindersScreen(),
+                  ),
                   workout(),
                   routine(action: (id) => StartWorkoutButton(routineId: id)),
                 ],
@@ -141,7 +147,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.progress,
-                builder: (context, state) => const ProgressScreen(),
+                builder: (context, state) => ProgressScreen(
+                  asksForWeight: state.uri.queryParameters.containsKey(
+                    AppRoutes.newWeight,
+                  ),
+                ),
                 routes: [
                   GoRoute(
                     path: AppRoutes.weight,

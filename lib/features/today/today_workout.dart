@@ -5,9 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/day.dart';
 import '../../core/router/app_routes.dart';
 import '../../core/sync/sync_providers.dart';
+import '../../core/widgets/app_card.dart';
 import '../../core/widgets/empty_state.dart';
 import '../calendar/presentation/day_text.dart';
 import '../calendar/presentation/plan_providers.dart';
+import '../reminders/presentation/reminder_question.dart';
 import '../routines/domain/routine.dart';
 import '../routines/presentation/routine_card.dart';
 import '../routines/presentation/routine_providers.dart';
@@ -127,6 +129,7 @@ class _Today extends ConsumerWidget {
           const SizedBox(height: 24),
         ],
         ?_forgotten(context, ref, today.plusDays(-1)),
+        if (plannedToday != null || upcoming != null) const ReminderQuestion(),
         if (next == null)
           const _NoRoutines()
         else ...[
@@ -186,7 +189,7 @@ class _Today extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 24),
-      child: _Card(
+      child: AppCard(
         children: [
           Text('¿Entrenaste ayer?', style: theme.textTheme.headlineSmall),
           const SizedBox(height: 4),
@@ -262,7 +265,7 @@ class _ActiveCard extends StatelessWidget {
       workoutItems(routine: routine, workout: workout),
       workout,
     );
-    return _Card(
+    return AppCard(
       children: [
         WithMuscles(
           routine,
@@ -297,24 +300,4 @@ class _ActiveCard extends StatelessWidget {
       ],
     );
   }
-}
-
-class _Card extends StatelessWidget {
-  const _Card({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: Theme.of(context).colorScheme.surfaceContainer,
-    borderRadius: BorderRadius.circular(16),
-    clipBehavior: Clip.antiAlias,
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
-      ),
-    ),
-  );
 }
