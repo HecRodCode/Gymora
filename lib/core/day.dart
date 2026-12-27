@@ -5,6 +5,9 @@ extension Day on DateTime {
   /// Safe when the clocks change, unlike adding 24 hours.
   DateTime plusDays(int days) => DateTime(year, month, day + days);
 
+  /// Its Monday.
+  DateTime get startOfWeek => plusDays(DateTime.monday - weekday);
+
   int daysUntil(DateTime other) => DateTime.utc(
     other.year,
     other.month,
