@@ -1,9 +1,7 @@
-import 'dart:math' as math;
-
 import '../../../core/day.dart';
-import '../../exercises/domain/equipment.dart';
 import '../../exercises/domain/exercise.dart';
 import 'suggestions.dart';
+import 'weight_steps.dart';
 import 'workout.dart';
 import 'workout_item.dart';
 
@@ -13,9 +11,9 @@ const _timesInRow = 2;
 /// After a longer pause it is better to start with the same weight.
 const _maxPauseDays = 21;
 
-/// The goal of [item] with a bit more weight, set by set. Null until it was
-/// reached with the same weight in the last workouts.
-List<WorkoutSet>? heavierSets(
+/// The weight to try in [item], in its heaviest set. Null until the goal was
+/// reached with the same one in the last workouts.
+double? nextWeight(
   WorkoutItem item, {
   required Exercise exercise,
 
@@ -41,31 +39,11 @@ List<WorkoutSet>? heavierSets(
     }
   }
 
-  final heavier = [
-    for (final set in goal)
-      WorkoutSet(
-        exerciseId: set.exerciseId,
-        number: set.number,
-        reps: set.reps,
-        weightKg: _heavier(set.weightKg, exercise),
-      ),
-  ];
-  return goal.any((set) => set.weightKg == 0) ||
-          heavier.any((set) => set.weightKg > WorkoutSet.maxWeightKg)
-      ? null
-      : heavier;
+  final kg = topWeight(goal);
+  if (kg == 0) return null;
+  final next = exercise.isAssisted
+      // There the weight helps.
+      ? lessWeight(kg, exercise.equipment)
+      : moreWeight(kg, exercise.equipment);
+  return next == kg ? null : next;
 }
-
-double _heavier(double kg, Exercise exercise) => exercise.isAssisted
-    // There the weight helps.
-    ? math.max(kg - _step(kg, exercise.equipment), 0)
-    : kg + _step(kg, exercise.equipment);
-
-/// The next weight that a gym usually has.
-double _step(double kg, Equipment equipment) => switch (equipment) {
-  Equipment.dumbbell when kg < 10 => 1,
-  // Some gyms have them every 2 kg.
-  Equipment.dumbbell when kg % 2.5 != 0 => 2,
-  Equipment.machine || Equipment.cable when kg >= 20 => 5,
-  _ => 2.5,
-};

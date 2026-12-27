@@ -140,7 +140,8 @@ class _WeightSheetState extends State<_WeightSheet> {
           const SizedBox(height: 16),
           WeightField(
             controller: _weight,
-            step: _step,
+            more: (kg) => kg + _step,
+            less: (kg) => kg - _step,
             max: BodyWeight.maxKg,
             autofocus: widget.weights.isEmpty,
             onChanged: () => setState(() => _error = null),

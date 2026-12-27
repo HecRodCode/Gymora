@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/weight_text.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../calendar/presentation/day_text.dart';
@@ -17,11 +18,14 @@ import '../../routines/presentation/routine_providers.dart';
 import '../../warm_up/presentation/warm_up_card.dart';
 import '../domain/suggestions.dart';
 import '../domain/weight_increase.dart';
+import '../domain/weight_steps.dart';
 import '../domain/workout.dart';
 import '../domain/workout_item.dart';
 import 'sets_sheet.dart';
+import 'weight_dialog.dart';
 import 'workout_exercise_card.dart';
 import 'workout_providers.dart';
+import 'workout_text.dart';
 
 /// Where the exercises of a workout are marked, while training or later.
 class WorkoutScreen extends ConsumerWidget {
@@ -110,9 +114,9 @@ class _WorkoutState extends ConsumerState<_Workout> {
       widget.lastTimes[item.exerciseId]?.first.sets ?? const [];
 
   /// Null when it is not time for more weight.
-  List<WorkoutSet>? _heavierFor(WorkoutItem item) =>
+  double? _nextWeightOf(WorkoutItem item) =>
       switch ((_exerciseOf(item), widget.lastTimes[item.exerciseId])) {
-        (final exercise?, final lastTimes?) => heavierSets(
+        (final exercise?, final lastTimes?) => nextWeight(
           item,
           exercise: exercise,
           lastTimes: lastTimes,
@@ -121,19 +125,40 @@ class _WorkoutState extends ConsumerState<_Workout> {
         _ => null,
       };
 
-  bool _isHeavier(WorkoutItem item) => ref
-      .read(heavierExercisesProvider)
-      .of(widget.workout.id)
-      .contains(item.exerciseId);
-
   /// What marking it saves. Null when the weight is unknown.
-  List<WorkoutSet>? _suggestedFor(WorkoutItem item) =>
-      (_isHeavier(item) ? _heavierFor(item) : null) ??
-      suggestedSets(
-        item,
-        lastTime: _lastTimeOf(item),
-        usesBodyWeight: _exerciseOf(item)?.equipment == Equipment.bodyOnly,
-      );
+  List<WorkoutSet>? _suggestedFor(WorkoutItem item) {
+    final suggested = suggestedSets(
+      item,
+      lastTime: _lastTimeOf(item),
+      usesBodyWeight: _exerciseOf(item)?.equipment == Equipment.bodyOnly,
+    );
+    final chosen = ref
+        .read(chosenWeightsProvider)
+        .of(widget.workout.id)[item.exerciseId];
+    return chosen == null
+        ? suggested
+        : setsWithWeight(chosen, item, suggested: suggested);
+  }
+
+  void _chooseWeight(WorkoutItem item, double kg) => ref
+      .read(chosenWeightsProvider.notifier)
+      .choose(widget.workout.id, item.exerciseId, kg);
+
+  /// Returns whether it was written.
+  Future<bool> _typeWeight(WorkoutItem item) async {
+    final kg = await WeightDialog.open(
+      context,
+      title: _nameOf(item),
+      hint: weightHint(_exerciseOf(item)?.equipment),
+      initial: switch (_suggestedFor(item)) {
+        final sets? => topWeight(sets),
+        null => null,
+      },
+    );
+    if (kg == null || !mounted) return false;
+    _chooseWeight(item, kg);
+    return true;
+  }
 
   Future<void> _save(WorkoutItem item, List<WorkoutSet> sets) async => ref
       .read(workoutRepositoryProvider)
@@ -160,8 +185,8 @@ class _WorkoutState extends ConsumerState<_Workout> {
 
   Future<void> _toggle(WorkoutItem item) async {
     if (item.isDoneIn(widget.workout)) return _save(item, const []);
-    final suggested = _suggestedFor(item);
-    return suggested == null ? _edit(item) : _save(item, suggested);
+    if (_suggestedFor(item) == null && !await _typeWeight(item)) return;
+    await _save(item, _suggestedFor(item)!);
   }
 
   void _showGuide(WorkoutItem item) => context.go(
@@ -185,6 +210,15 @@ class _WorkoutState extends ConsumerState<_Workout> {
     await _edit(item);
   }
 
+  /// Such as "10 kg". Null when the exercise has none.
+  String? _weightOf(WorkoutItem item) => switch (_suggestedFor(item)) {
+    null => 'Sin peso',
+    final sets => switch (topWeight(sets)) {
+      0 => null,
+      final kg => '${weightText(kg)} kg',
+    },
+  };
+
   /// Offers to mark what is pending, for those who do not touch the phone while
   /// they train.
   Future<void> _finish() async {
@@ -198,16 +232,18 @@ class _WorkoutState extends ConsumerState<_Workout> {
       final didThem = await ask(
         context,
         title: hasSets ? '¿Hiciste también lo que falta?' : '¿Hiciste todo?',
-        message: '${pending.map(_nameOf).join(', ')}.',
+        content: _Pending([
+          for (final item in pending)
+            (name: _nameOf(item), weight: _weightOf(item)),
+        ]),
         yes: 'Sí, marcar',
         no: 'No',
       );
       if (didThem == null || !mounted) return;
       if (didThem) {
         for (final item in pending) {
-          final sets = _suggestedFor(item) ?? await _askFor(item);
-          if (sets == null || !mounted) return;
-          await _save(item, sets);
+          if (_suggestedFor(item) == null && !await _typeWeight(item)) return;
+          await _save(item, _suggestedFor(item)!);
           if (!mounted) return;
         }
         hasSets = true;
@@ -259,14 +295,14 @@ class _WorkoutState extends ConsumerState<_Workout> {
     final (:done, :total) = workoutProgress(items, workout);
     final theme = Theme.of(context);
     final now = DateTime.now();
-    ref.watch(heavierExercisesProvider);
+    ref.watch(chosenWeightsProvider);
     final muted = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    final heavier = {
+    final nextWeights = {
       if (workout.finishedAt == null)
         for (final item in items)
-          if (!item.isDoneIn(workout)) item: ?_heavierFor(item),
+          if (!item.isDoneIn(workout)) item: ?_nextWeightOf(item),
     };
 
     return PopScope(
@@ -299,14 +335,15 @@ class _WorkoutState extends ConsumerState<_Workout> {
             Text(
               workout.finishedAt == null
                   ? 'Marca cada ejercicio cuando lo termines, o todos al '
-                        'final. Tócalo si cambiaste el peso o las series.'
+                        'final. Tócalo si cambiaron las series.'
                   : 'Toca un ejercicio para corregirlo.',
               style: muted,
             ),
-            if (heavier.isNotEmpty) ...[
+            if (nextWeights.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
-                'Si ves un botón para subir, ya lo lograste 2 veces seguidas.',
+                'Botón amarillo: ya lo lograste 2 veces seguidas, prueba un '
+                'poco más.',
                 style: muted,
               ),
             ],
@@ -323,11 +360,9 @@ class _WorkoutState extends ConsumerState<_Workout> {
                 family: widget.catalog.familyOf(item.exerciseId),
                 sets: workout.setsOf(item.exerciseId),
                 suggested: _suggestedFor(item),
-                heavier: heavier[item],
-                isHeavier: _isHeavier(item),
-                onHeavier: (isHeavier) => ref
-                    .read(heavierExercisesProvider.notifier)
-                    .choose(workout.id, item.exerciseId, isHeavier: isHeavier),
+                nextWeight: nextWeights[item],
+                onWeight: (kg) => _chooseWeight(item, kg),
+                onTypeWeight: () => _typeWeight(item),
                 onEdit: () => _edit(item),
                 onToggle: () => _toggle(item),
                 onShowGuide: () => _showGuide(item),
@@ -356,6 +391,43 @@ class _WorkoutState extends ConsumerState<_Workout> {
                   ),
                 ),
               ),
+      ),
+    );
+  }
+}
+
+/// What is about to be marked, with its weight.
+class _Pending extends StatelessWidget {
+  const _Pending(this.exercises);
+
+  final List<({String name, String? weight})> exercises;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          for (final (:name, :weight) in exercises)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: Text(name, style: text.bodyLarge)),
+                  if (weight != null) ...[
+                    const SizedBox(width: 12),
+                    Text(
+                      weight,
+                      style: text.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }

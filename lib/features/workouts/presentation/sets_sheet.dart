@@ -7,6 +7,7 @@ import '../../../core/weight_text.dart';
 import '../../../core/widgets/number_stepper.dart';
 import '../../../core/widgets/weight_field.dart';
 import '../../exercises/domain/exercise.dart';
+import '../domain/weight_steps.dart';
 import '../domain/workout.dart';
 import '../domain/workout_item.dart';
 import 'workout_text.dart';
@@ -70,7 +71,6 @@ class SetsSheet extends StatefulWidget {
 }
 
 class _SetsSheetState extends State<SetsSheet> {
-  static const _weightStep = 2.5;
   static const _maxSets = 20;
 
   late final _weight = TextEditingController(
@@ -194,7 +194,8 @@ class _SetsSheetState extends State<SetsSheet> {
           if (_rows.isEmpty) ...[
             WeightField(
               controller: _weight,
-              step: _weightStep,
+              more: (kg) => moreWeight(kg, widget.exercise?.equipment),
+              less: (kg) => lessWeight(kg, widget.exercise?.equipment),
               max: WorkoutSet.maxWeightKg,
               autofocus: widget.initial == null,
               onChanged: () => setState(() => _error = null),

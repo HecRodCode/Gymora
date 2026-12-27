@@ -21,14 +21,15 @@ Future<bool> confirm(
 Future<bool?> ask(
   BuildContext context, {
   required String title,
-  required String message,
+  String? message,
+  Widget? content,
   required String yes,
   required String no,
 }) => showDialog<bool>(
   context: context,
   builder: (context) => AlertDialog(
     title: Text(title),
-    content: Text(message),
+    content: content ?? (message == null ? null : Text(message)),
     actions: [
       TextButton(
         onPressed: () => Navigator.of(context).pop(false),
