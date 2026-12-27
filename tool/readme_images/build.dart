@@ -26,6 +26,15 @@ import '../../test/support/test_database.dart';
 
 const _output = 'docs/images';
 
+/// What it needs, in the README under the banner. They are not from a website
+/// because GitHub cannot always load them.
+const _badges = {
+  'android': _Badge('Android', '7+'),
+  'flutter': _Badge('Flutter', '3.50+'),
+  'supabase': _Badge('Supabase', 'PostgreSQL'),
+  'license': _Badge('Licencia', 'MIT', color: AppColors.yellow),
+};
+
 /// The ones of the README, and in which mode.
 const _screenshots = {
   'today': Brightness.light,
@@ -127,11 +136,13 @@ void main() {
       await _save(
         tester,
         name,
-        size: _Phone.sizeFor(300),
         _Phone(_screens[(name, brightness)]!, width: 300),
       );
     }
-    await _save(tester, 'banner', size: _Banner.size, const _Banner());
+    await _save(tester, 'banner', const _Banner());
+    for (final MapEntry(key: name, value: badge) in _badges.entries) {
+      await _save(tester, 'badge-$name', badge);
+    }
   });
 }
 
@@ -203,22 +214,19 @@ Future<void> _addSampleData(AppDatabase database) async {
   }
 }
 
-/// Twice as large as [size], to look sharp on any screen.
-Future<void> _save(
-  WidgetTester tester,
-  String name,
-  Widget child, {
-  required Size size,
-}) async {
+/// Twice as large as it is shown, to look sharp on any screen.
+Future<void> _save(WidgetTester tester, String name, Widget child) async {
   final key = GlobalKey();
   tester.view
     ..devicePixelRatio = 1
-    ..physicalSize = size;
+    ..physicalSize = const Size.square(1200);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     Directionality(
       textDirection: TextDirection.ltr,
-      child: RepaintBoundary(key: key, child: child),
+      child: Center(
+        child: RepaintBoundary(key: key, child: child),
+      ),
     ),
   );
   final boundary =
@@ -294,13 +302,13 @@ class _Phone extends StatelessWidget {
 class _Banner extends StatelessWidget {
   const _Banner();
 
-  static const size = Size(1000, 420);
-
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
-      child: ColoredBox(
+      child: Container(
+        width: 1000,
+        height: 420,
         color: AppColors.black,
         child: Stack(
           children: [
@@ -352,4 +360,45 @@ class _Banner extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A name and its value.
+class _Badge extends StatelessWidget {
+  const _Badge(this.name, this.value, {this.color = AppColors.berry});
+
+  final String name;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(6),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _part(name, AppColors.lightMuted, AppColors.white),
+        _part(
+          value,
+          color,
+          color == AppColors.yellow ? AppColors.ink : AppColors.white,
+        ),
+      ],
+    ),
+  );
+
+  Widget _part(String text, Color background, Color foreground) => Container(
+    height: 26,
+    padding: const EdgeInsets.symmetric(horizontal: 9),
+    color: background,
+    alignment: Alignment.center,
+    child: Text(
+      text,
+      style: TextStyle(
+        fontFamily: 'Roboto',
+        fontWeight: FontWeight.w500,
+        fontSize: 13,
+        color: foreground,
+      ),
+    ),
+  );
 }

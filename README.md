@@ -3,10 +3,10 @@
 <img src="docs/images/banner.png" alt="Gymora. Organiza tu gym. Mira cómo avanzas." width="100%">
 
 <p>
-<a href="#instalarla"><img alt="Android 7 o más nuevo" src="https://img.shields.io/badge/Android-7%2B-6A1B6E?style=flat-square&logo=android&logoColor=white"></a>
-<a href="https://flutter.dev"><img alt="Flutter 3.50 o más nuevo" src="https://img.shields.io/badge/Flutter-3.50%2B-6A1B6E?style=flat-square&logo=flutter&logoColor=white"></a>
-<a href="https://supabase.com"><img alt="Supabase" src="https://img.shields.io/badge/Supabase-PostgreSQL-6A1B6E?style=flat-square&logo=supabase&logoColor=white"></a>
-<a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/badge/Licencia-MIT-F5C518?style=flat-square"></a>
+<a href="#instalarla"><img alt="Android 7 o más nuevo" src="docs/images/badge-android.png" height="26"></a>
+<a href="https://flutter.dev"><img alt="Flutter 3.50 o más nuevo" src="docs/images/badge-flutter.png" height="26"></a>
+<a href="https://supabase.com"><img alt="Supabase" src="docs/images/badge-supabase.png" height="26"></a>
+<a href="LICENSE"><img alt="Licencia MIT" src="docs/images/badge-license.png" height="26"></a>
 </p>
 
 <p>
