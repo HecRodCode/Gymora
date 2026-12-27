@@ -36,6 +36,11 @@ Es un proyecto personal y abierto: puedes clonarlo, usarlo con tu propia base de
 - Pasos para hacerlo bien y errores comunes.
 - Músculos que trabaja.
 
+### Avisos
+- Antes de ir al gym, con la rutina del día, y después si se te olvidó marcarla.
+- Cuándo pesarte, tomar las fotos del mes y planear la semana.
+- Los programa el teléfono, sin internet. No llegan si ya lo hiciste, y cada uno se apaga o cambia de hora en Hoy > Tu cuenta > Avisos.
+
 ## Tecnologías
 
 | Parte | Herramienta |
@@ -112,6 +117,8 @@ Si `GOOGLE_WEB_CLIENT_ID` está vacío, el botón no aparece. Para activarlo:
 | Los ejercicios y sus métodos | `assets/exercises`, explicado en su [README](assets/exercises/README.md) |
 | Las figuras y los músculos marcados | `tool/exercise_illustrations` |
 | Las figuras y siluetas de las fotos | `tool/exercise_illustrations/poses.py` |
+| Las horas de los avisos | En la app: Tu cuenta > Avisos. Las iniciales están en `lib/features/reminders/domain/reminder_settings.dart` |
+| Los textos de los avisos | `lib/features/reminders/presentation/reminder_text.dart` |
 | Los colores | `lib/core/theme/app_colors.dart` |
 | El logo | `lib/core/widgets/app_logo.dart` y `android/app/src/main/res` |
 

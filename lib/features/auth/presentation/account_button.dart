@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/router/app_routes.dart';
 import '../../../core/sync/sync_providers.dart';
 import 'auth_providers.dart';
 
@@ -17,6 +19,8 @@ class AccountButton extends StatelessWidget {
         context: context,
         useRootNavigator: true,
         showDragHandle: true,
+        isScrollControlled: true,
+        useSafeArea: true,
         builder: (context) => const _AccountSheet(),
       ),
     );
@@ -35,7 +39,7 @@ class _AccountSheet extends ConsumerWidget {
     );
 
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -47,6 +51,15 @@ class _AccountSheet extends ConsumerWidget {
             const SizedBox(height: 16),
             Text(ref.watch(syncProvider).message, style: muted),
             const SizedBox(height: 24),
+            OutlinedButton.icon(
+              onPressed: () {
+                Navigator.of(context).pop();
+                context.go(AppRoutes.reminders);
+              },
+              icon: const Icon(Icons.notifications_outlined),
+              label: const Text('Avisos'),
+            ),
+            const SizedBox(height: 12),
             OutlinedButton(
               onPressed: () {
                 final repository = ref.read(authRepositoryProvider);

@@ -6,6 +6,7 @@ abstract final class AppRoutes {
   static const progress = '/progress';
   static const exercises = '/exercises';
   static const exercise = ':id';
+  static const reminder = 'reminders';
   static const workout = 'workout/:id';
   static const nestedExercise = 'exercises/:exerciseId';
   static const week = 'week';
@@ -36,7 +37,12 @@ abstract final class AppRoutes {
 
   static const weekPlan = '$calendar/$week';
   static const plans = '$calendar/$plan';
+  static const reminders = '$today/$reminder';
   static const weights = '$progress/$weight';
+
+  /// Asks for the weight as soon as it opens.
+  static const recordWeight = '$progress?$newWeight';
+  static const newWeight = 'new-weight';
   static const photoGuide = '$progress/$guide';
 
   /// The ones that are missing this month.

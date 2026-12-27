@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/day.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../reminders/presentation/reminder_question.dart';
 import '../../routines/domain/routine.dart';
 import '../../routines/presentation/routine_picker_sheet.dart';
 import '../../routines/presentation/routine_providers.dart';
@@ -101,13 +102,14 @@ class _WeekPlanFormState extends ConsumerState<_WeekPlanForm> {
     });
   }
 
-  void _save() {
+  Future<void> _save() async {
     ref
         .read(planRepositoryProvider)
         ?.save(
           repeatWeek(_week, from: widget.today, weeks: _repeats ? _weeks : 1),
         );
-    context.pop();
+    if (_week.isNotEmpty) await offerReminders(context, ref);
+    if (mounted) context.pop();
   }
 
   @override

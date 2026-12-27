@@ -15,12 +15,16 @@ import 'package:gymora/features/exercises/domain/exercise_catalog.dart';
 import 'package:gymora/features/exercises/presentation/exercise_providers.dart';
 import 'package:gymora/features/photos/data/photo_camera.dart';
 import 'package:gymora/features/photos/presentation/photo_providers.dart';
+import 'package:gymora/features/reminders/data/reminder_settings_store.dart';
+import 'package:gymora/features/reminders/domain/reminder_settings.dart';
+import 'package:gymora/features/reminders/presentation/reminder_providers.dart';
 import 'package:gymora/features/routines/data/routine_plan_loader.dart';
 import 'package:gymora/features/routines/domain/routine_plan.dart';
 import 'package:gymora/features/routines/presentation/routine_providers.dart';
 
 import 'fake_auth_repository.dart';
 import 'fake_device.dart';
+import 'fake_phone_notifications.dart';
 import 'fake_photo_camera.dart';
 import 'fake_remote_files.dart';
 import 'fake_remote_tables.dart';
@@ -35,7 +39,8 @@ final List<RoutinePlan> testPlans = parseRoutinePlans(
   File(routinePlansFile).readAsStringSync(),
 );
 
-/// Runs the whole app on a small phone screen.
+/// Runs the whole app on a small phone screen. The user already said no to the
+/// [reminders], unless others are given.
 Future<void> pumpApp(
   WidgetTester tester,
   FakeAuthRepository auth, {
@@ -44,6 +49,8 @@ Future<void> pumpApp(
   Directory? storage,
   FakePhotoCamera? camera,
   FakeDevice? device,
+  FakePhoneNotifications? notifications,
+  ReminderSettings reminders = const ReminderSettings(isOn: false),
 }) async {
   tester.view
     ..physicalSize = const Size(360, 640)
@@ -55,6 +62,7 @@ Future<void> pumpApp(
   if (storage == null) {
     addTearDown(() => folder.deleteSync(recursive: true));
   }
+  ReminderSettingsStore(folder).write(reminders);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -72,6 +80,9 @@ Future<void> pumpApp(
               ({required isFront}) => throw CameraFailure.unavailable,
         ),
         deviceProvider.overrideWithValue(device ?? FakeDevice()),
+        phoneNotificationsProvider.overrideWithValue(
+          notifications ?? FakePhoneNotifications(),
+        ),
       ],
       child: const GymoraApp(),
     ),
