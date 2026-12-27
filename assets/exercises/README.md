@@ -5,3 +5,4 @@
   `position` lists what to check in the picture: `picture` is its index and `points` are pixels of its 720 px side.
 - `families_es.json`: groups the ways (methods) of doing the same exercise. The first one is the default.
 - `illustrations/`: figures from [Open Exercise Illustrations](https://github.com/hitmanrepo/open-exercise-illustrations) (CC0), made with AI by their author. `tool/exercise_illustrations` gives them the Gymora palette and paints the working muscle.
+- `muscles/`: a close-up of each muscle group, made from the same figures and named as in `MuscleGroup`. Add one to `groups.json` in that tool when an exercise works a new group.

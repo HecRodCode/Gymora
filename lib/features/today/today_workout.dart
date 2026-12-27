@@ -12,9 +12,11 @@ import '../routines/domain/routine.dart';
 import '../routines/presentation/routine_card.dart';
 import '../routines/presentation/routine_providers.dart';
 import '../routines/presentation/routine_text.dart';
+import '../routines/presentation/with_muscles.dart';
 import '../workouts/domain/suggestions.dart';
 import '../workouts/domain/workout.dart';
 import '../workouts/domain/workout_item.dart';
+import '../workouts/presentation/start_workout_button.dart';
 import '../workouts/presentation/workout_providers.dart';
 import '../workouts/presentation/workout_screen.dart';
 import '../workouts/presentation/workout_summary_card.dart';
@@ -98,12 +100,8 @@ class _Today extends ConsumerWidget {
       );
     }
 
-    Future<void> start(Routine routine, {DateTime? day}) async {
-      final id = await ref
-          .read(workoutRepositoryProvider)
-          ?.start(routineId: routine.id, day: day);
-      if (id != null && context.mounted) context.go(AppRoutes.workoutFor(id));
-    }
+    void open(Routine routine) =>
+        context.go(AppRoutes.routineFor(AppRoutes.today, routine.id));
 
     final done = _doneOn(today);
     final plannedToday = _routineWith(planned[today]);
@@ -128,7 +126,7 @@ class _Today extends ConsumerWidget {
           ),
           const SizedBox(height: 24),
         ],
-        ?_forgotten(context, today.plusDays(-1), start),
+        ?_forgotten(context, ref, today.plusDays(-1)),
         if (next == null)
           const _NoRoutines()
         else ...[
@@ -152,28 +150,15 @@ class _Today extends ConsumerWidget {
             ),
           RoutineCard(
             next,
-            action: isForToday
-                ? FilledButton(
-                    onPressed: () => start(next),
-                    child: const Text('Empezar'),
-                  )
-                : OutlinedButton(
-                    onPressed: () => start(next),
-                    child: const Text('Empezar ahora'),
-                  ),
+            onTap: () => open(next),
+            action: StartWorkoutButton(routineId: next.id, isMain: isForToday),
           ),
           if (routines.length > 1) ...[
             const SizedBox(height: 24),
             const _Title('Otras rutinas'),
             for (final routine in routines)
               if (routine.id != next.id) ...[
-                RoutineCard(
-                  routine,
-                  action: OutlinedButton(
-                    onPressed: () => start(routine),
-                    child: const Text('Empezar'),
-                  ),
-                ),
+                RoutineCard(routine, onTap: () => open(routine)),
                 const SizedBox(height: 12),
               ],
           ],
@@ -183,16 +168,22 @@ class _Today extends ConsumerWidget {
   }
 
   /// Asks about yesterday when it was planned or started and has no sets.
-  Widget? _forgotten(
-    BuildContext context,
-    DateTime yesterday,
-    Future<void> Function(Routine routine, {DateTime? day}) start,
-  ) {
+  Widget? _forgotten(BuildContext context, WidgetRef ref, DateTime yesterday) {
     if (_doneOn(yesterday).isNotEmpty) return null;
     final started = latest.where((w) => w.isOn(yesterday)).firstOrNull;
     final routine = _routineWith(started?.routineId ?? planned[yesterday]);
     if (routine == null) return null;
     final theme = Theme.of(context);
+
+    Future<void> record() async {
+      final id =
+          started?.id ??
+          await ref
+              .read(workoutRepositoryProvider)
+              ?.start(routineId: routine.id, day: yesterday);
+      if (id != null && context.mounted) context.go(AppRoutes.workoutFor(id));
+    }
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 24),
       child: _Card(
@@ -207,9 +198,7 @@ class _Today extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           OutlinedButton(
-            onPressed: () => started == null
-                ? start(routine, day: yesterday)
-                : context.go(AppRoutes.workoutFor(started.id)),
+            onPressed: record,
             child: const Text('Registrar el de ayer'),
           ),
         ],
@@ -242,17 +231,19 @@ class _NoRoutines extends StatelessWidget {
     children: [
       const EmptyState(
         title: 'Aún no tienes rutinas',
-        message: 'Elige un plan o crea la tuya para empezar a entrenar.',
+        message:
+            'Una rutina es lo que haces en un día de gym. Usa unas ya listas o '
+            'crea la tuya.',
       ),
       const SizedBox(height: 12),
       FilledButton(
         onPressed: () => context.go(AppRoutes.plans),
-        child: const Text('Elegir un plan'),
+        child: const Text('Ver rutinas listas'),
       ),
       const SizedBox(height: 12),
       OutlinedButton(
-        onPressed: () => context.go(AppRoutes.calendar),
-        child: const Text('Ir a Calendario'),
+        onPressed: () => context.go(AppRoutes.createRoutine),
+        child: const Text('Crear rutina'),
       ),
     ],
   );
@@ -273,10 +264,18 @@ class _ActiveCard extends StatelessWidget {
     );
     return _Card(
       children: [
-        Text('En curso', style: theme.textTheme.bodyMedium),
-        Text(
-          routine?.name ?? 'Entrenamiento',
-          style: theme.textTheme.headlineSmall,
+        WithMuscles(
+          routine,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('En curso', style: theme.textTheme.bodyMedium),
+              Text(
+                routine?.name ?? 'Entrenamiento',
+                style: theme.textTheme.headlineSmall,
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 16),
         ClipRRect(

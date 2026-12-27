@@ -107,7 +107,9 @@ class DayPanel extends ConsumerWidget {
         else if (planned case final planned?)
           RoutineCard(
             planned,
-            onTap: () => context.go(AppRoutes.routineFor(planned.id)),
+            onTap: () => context.go(
+              AppRoutes.routineFor(AppRoutes.calendar, planned.id),
+            ),
             action: isToday
                 ? FilledButton(
                     onPressed: () => record(planned),

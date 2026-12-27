@@ -97,7 +97,7 @@ void main() {
     await tap(tester, find.text('Pierna').last);
     await tap(tester, find.text('Jueves'));
     await tap(tester, find.text('Descanso').last);
-    await tap(tester, find.text('Guardar plan'));
+    await tap(tester, find.text('Guardar semana'));
 
     final days = await planned(tester);
     expect(days, hasLength(24), reason: 'twice a week for 12 weeks');
@@ -115,7 +115,7 @@ void main() {
     await tap(tester, find.text('Lunes'));
     await tap(tester, find.text('Descanso').last);
     await tap(tester, find.text('Repetir cada semana'));
-    await tap(tester, find.text('Guardar plan'));
+    await tap(tester, find.text('Guardar semana'));
     expect(await planned(tester), hasLength(23));
   });
 

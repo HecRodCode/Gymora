@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/routine.dart';
-import 'routine_text.dart';
+import 'routine_card.dart';
+import 'with_muscles.dart';
 
 /// Lets the user choose one of their routines.
 abstract final class RoutinePickerSheet {
@@ -22,12 +23,14 @@ abstract final class RoutinePickerSheet {
     useSafeArea: true,
     builder: (context) {
       final theme = Theme.of(context);
-      Widget option(String title, {String? subtitle, Routine? routine}) {
+      Widget option(Widget label, Routine? routine) {
         final isSelected = routine?.id == selectedId;
         return ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-          title: Text(title),
-          subtitle: subtitle == null ? null : Text(subtitle),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: 4,
+          ),
+          title: label,
           selected: isSelected,
           selectedColor: theme.colorScheme.onSurface,
           trailing: isSelected ? const Icon(Icons.check) : null,
@@ -46,12 +49,9 @@ abstract final class RoutinePickerSheet {
             child: Text(title, style: theme.textTheme.headlineSmall),
           ),
           for (final routine in routines)
-            option(
-              routine.name,
-              subtitle: routineSummary(routine),
-              routine: routine,
-            ),
-          if (canRest) option('Descanso'),
+            option(WithMuscles(routine, child: RoutineLabel(routine)), routine),
+          if (canRest)
+            option(Text('Descanso', style: theme.textTheme.titleMedium), null),
         ],
       );
     },

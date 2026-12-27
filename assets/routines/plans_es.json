@@ -1,10 +1,9 @@
 [
   {
-    "name": "2 días · Cuerpo completo",
-    "description": "Lo mínimo para empezar. Deja al menos un día de descanso en medio.",
+    "name": "2 días por semana",
     "routines": [
       {
-        "name": "Cuerpo completo A",
+        "name": "Cuádriceps, pecho y espalda",
         "exercises": [
           {"id": "Goblet_Squat", "sets": 3, "reps": 10},
           {"id": "Dumbbell_Bench_Press", "sets": 3, "reps": 10},
@@ -14,7 +13,7 @@
         ]
       },
       {
-        "name": "Cuerpo completo B",
+        "name": "Femoral, espalda y hombro",
         "exercises": [
           {"id": "Leg_Press", "sets": 3, "reps": 10},
           {"id": "Stiff-Legged_Dumbbell_Deadlift", "sets": 3, "reps": 10},
@@ -26,11 +25,10 @@
     ]
   },
   {
-    "name": "3 días · Cuerpo completo",
-    "description": "Repites cada músculo varias veces por semana. Descansa un día entre rutinas.",
+    "name": "3 días por semana",
     "routines": [
       {
-        "name": "Cuerpo completo A",
+        "name": "Cuádriceps, pecho y abdomen",
         "exercises": [
           {"id": "Goblet_Squat", "sets": 3, "reps": 10},
           {"id": "Dumbbell_Bench_Press", "sets": 3, "reps": 10},
@@ -40,7 +38,7 @@
         ]
       },
       {
-        "name": "Cuerpo completo B",
+        "name": "Femoral, hombro y bíceps",
         "exercises": [
           {"id": "Stiff-Legged_Dumbbell_Deadlift", "sets": 3, "reps": 10},
           {"id": "Dumbbell_Shoulder_Press", "sets": 3, "reps": 10},
@@ -50,7 +48,7 @@
         ]
       },
       {
-        "name": "Cuerpo completo C",
+        "name": "Glúteo, pecho y espalda",
         "exercises": [
           {"id": "Leg_Press", "sets": 3, "reps": 10},
           {"id": "Incline_Dumbbell_Press", "sets": 3, "reps": 10},
@@ -62,8 +60,7 @@
     ]
   },
   {
-    "name": "4 días · Por grupos musculares",
-    "description": "Cada día trabaja una zona distinta, con más ejercicios para cada una.",
+    "name": "4 días por semana",
     "routines": [
       {
         "name": "Pecho y tríceps",

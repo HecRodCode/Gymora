@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymora/core/database/app_database.dart';
+import 'package:gymora/features/calendar/presentation/week_plan_screen.dart';
 import 'package:gymora/features/exercises/presentation/exercise_screen.dart';
 import 'package:gymora/features/exercises/presentation/exercise_tile.dart';
 import 'package:gymora/features/routines/data/routine_repository.dart';
@@ -56,11 +57,17 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> openRoutines(WidgetTester tester) async {
+    await openCalendar(tester);
+    await tap(tester, find.text('Mis rutinas'));
+  }
+
+  /// Uses the first routines and skips giving each one its day.
   Future<void> usePlan(WidgetTester tester, String name) async {
-    await tap(tester, find.text('Elegir un plan'));
+    await tap(tester, find.text('Rutinas listas'));
     final button = find.descendant(
       of: find.ancestor(of: find.text(name), matching: find.byType(PlanCard)),
-      matching: find.text('Usar este plan'),
+      matching: find.text('Usar esta semana'),
     );
     await tester.scrollUntilVisible(
       button,
@@ -68,6 +75,9 @@ void main() {
       scrollable: find.byType(Scrollable).last,
     );
     await tap(tester, button);
+    expect(find.byType(WeekPlanScreen), findsOneWidget);
+    await tap(tester, find.byType(BackButton));
+    await tap(tester, find.text('Mis rutinas'));
   }
 
   // The database finishes some of its work outside the simulated clock.
@@ -90,9 +100,8 @@ void main() {
     tester,
   ) async {
     await openCalendar(tester);
-    await usePlan(tester, '4 días · Por grupos musculares');
+    await usePlan(tester, '4 días por semana');
     expect(await saved(tester), hasLength(4));
-    expect(find.text('Elegir un plan'), findsNothing);
 
     await tap(tester, find.text('Pecho y tríceps'));
     expect(find.text('6 ejercicios · 18 series'), findsOneWidget);
@@ -107,9 +116,9 @@ void main() {
 
   testWidgets('adds another plan to the routines there are', (tester) async {
     await save(tester, [routine('Mixta')]);
-    await openCalendar(tester);
-    await tap(tester, find.text('Ver planes'));
-    await tap(tester, find.text('Usar este plan').first);
+    await openRoutines(tester);
+    await tap(tester, find.text('Rutinas listas'));
+    await tap(tester, find.text('Usar esta semana').first);
 
     expect(find.text('Mixta'), findsOneWidget);
     expect((await saved(tester)).map((r) => r.name), [
@@ -118,9 +127,28 @@ void main() {
     ]);
   });
 
+  testWidgets('says what to do each day and which weeks are in use', (
+    tester,
+  ) async {
+    await save(tester, testPlans.last.createRoutines());
+    await openRoutines(tester);
+    await tap(tester, find.text('Rutinas listas'));
+
+    Finder inCard(String text) => find.descendant(
+      of: find.widgetWithText(PlanCard, '4 días por semana'),
+      matching: find.text(text),
+    );
+    await reach(tester, find.text('Ya está en Mis rutinas'));
+    for (final text in ['Lunes', 'Pecho y tríceps', 'Viernes']) {
+      expect(inCard(text), findsOneWidget, reason: text);
+    }
+    expect(inCard('Miércoles'), findsNothing);
+    expect(inCard('Usar esta semana'), findsNothing);
+  });
+
   testWidgets('says how much to do of each exercise', (tester) async {
     await save(tester, [routine('Mixta')]);
-    await openCalendar(tester);
+    await openRoutines(tester);
     await tap(tester, find.text('Mixta'));
 
     expect(find.text('4 series de 8'), findsOneWidget);
@@ -158,7 +186,7 @@ void main() {
   testWidgets('reorders and removes exercises', (tester) async {
     final original = routine('Mixta');
     await save(tester, [original]);
-    await openCalendar(tester);
+    await openRoutines(tester);
     await tap(tester, find.text('Mixta'));
     await tap(tester, find.byTooltip('Editar rutina'));
 
@@ -179,7 +207,7 @@ void main() {
 
   testWidgets('asks before losing changes', (tester) async {
     await save(tester, [routine('Mixta')]);
-    await openCalendar(tester);
+    await openRoutines(tester);
     await tap(tester, find.text('Mixta'));
     await tap(tester, find.byTooltip('Editar rutina'));
     await tester.enterText(find.byType(TextField), 'Otra');
@@ -197,7 +225,7 @@ void main() {
 
   testWidgets('leaves without asking when nothing changed', (tester) async {
     await save(tester, [routine('Mixta')]);
-    await openCalendar(tester);
+    await openRoutines(tester);
     await tap(tester, find.text('Mixta'));
     await tap(tester, find.byTooltip('Editar rutina'));
 
@@ -207,7 +235,7 @@ void main() {
 
   testWidgets('deletes a routine after confirming', (tester) async {
     await save(tester, [routine('Mixta'), routine('Pecho')]);
-    await openCalendar(tester);
+    await openRoutines(tester);
     await tap(tester, find.text('Mixta'));
     await tap(tester, find.byTooltip('Editar rutina'));
 
@@ -224,7 +252,7 @@ void main() {
   ) async {
     await openCalendar(tester);
     remote.isOffline = true;
-    await usePlan(tester, '4 días · Por grupos musculares');
+    await usePlan(tester, '4 días por semana');
     await tester.pump(const Duration(seconds: 3));
     expect(remote.rows('routines'), isEmpty);
 
@@ -241,7 +269,7 @@ void main() {
 
   testWidgets('brings the saved routines on a new phone', (tester) async {
     await openCalendar(tester);
-    await usePlan(tester, '4 días · Por grupos musculares');
+    await usePlan(tester, '4 días por semana');
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpWidget(const SizedBox());
 
@@ -255,9 +283,9 @@ void main() {
     );
     await tester.tap(find.text('Calendario'));
     await tester.pumpAndSettle();
+    await tap(tester, find.text('Mis rutinas'));
     await reach(tester, find.text('Espalda y bíceps'));
     expect(find.text('Espalda y bíceps'), findsOneWidget);
-    expect(find.text('Elegir un plan'), findsNothing);
   });
 
   for (final brightness in Brightness.values) {
@@ -277,17 +305,11 @@ void main() {
         }
 
         await save(tester, testPlans.last.createRoutines());
-        await openCalendar(tester);
+        await openRoutines(tester);
         await check('list');
-        await tester.scrollUntilVisible(find.text('Ver planes'), 200);
-        await tap(tester, find.text('Ver planes'));
-        await check('plans');
+        await tap(tester, find.text('Rutinas listas'));
+        await check('ready-made');
         await tap(tester, find.byType(BackButton));
-        await tester.scrollUntilVisible(
-          find.text('Pecho y tríceps'),
-          -200,
-          scrollable: find.byType(Scrollable).last,
-        );
         await tap(tester, find.text('Pecho y tríceps'));
         await check('routine');
         await tap(tester, find.byTooltip('Editar rutina'));

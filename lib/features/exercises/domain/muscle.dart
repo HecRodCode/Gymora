@@ -16,6 +16,9 @@ enum MuscleGroup {
   const MuscleGroup(this.label);
 
   final String label;
+
+  /// Asset path of a close-up. Those that no exercise works have none.
+  String get picture => 'assets/exercises/muscles/$name.webp';
 }
 
 /// Muscles as the catalog names them in [key].

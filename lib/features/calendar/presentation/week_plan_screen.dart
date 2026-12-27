@@ -8,6 +8,7 @@ import '../../routines/domain/routine.dart';
 import '../../routines/presentation/routine_picker_sheet.dart';
 import '../../routines/presentation/routine_providers.dart';
 import '../domain/week_plan.dart';
+import 'day_routine.dart';
 import 'day_text.dart';
 import 'plan_providers.dart';
 
@@ -36,7 +37,7 @@ class _WeekPlanScreenState extends ConsumerState<WeekPlanScreen> {
           padding: EdgeInsets.all(20),
           child: EmptyState(
             title: 'Aún no tienes rutinas',
-            message: 'Crea una o elige un plan en Calendario.',
+            message: 'En Calendario puedes crear una o usar las listas.',
           ),
         ),
         (final routines?, final planned?) => _WeekPlanForm(
@@ -136,7 +137,7 @@ class _WeekPlanFormState extends ConsumerState<_WeekPlanForm> {
                 child: Column(
                   children: [
                     for (var day = 1; day <= DateTime.daysPerWeek; day++)
-                      _dayTile(theme, day),
+                      _dayTile(day),
                   ],
                 ),
               ),
@@ -163,7 +164,7 @@ class _WeekPlanFormState extends ConsumerState<_WeekPlanForm> {
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
             child: FilledButton(
               onPressed: _save,
-              child: const Text('Guardar plan'),
+              child: const Text('Guardar semana'),
             ),
           ),
         ),
@@ -171,21 +172,10 @@ class _WeekPlanFormState extends ConsumerState<_WeekPlanForm> {
     );
   }
 
-  Widget _dayTile(ThemeData theme, int weekday) {
-    final routine = _routineOf(weekday);
-    return ListTile(
-      title: Text(weekdayTitle(weekday)),
-      subtitle: Text(
-        routine?.name ?? 'Descanso',
-        style: theme.textTheme.bodyMedium?.copyWith(
-          color: routine == null
-              ? theme.colorScheme.onSurfaceVariant
-              : theme.colorScheme.onSurface,
-          fontWeight: routine == null ? null : FontWeight.w600,
-        ),
-      ),
-      trailing: const Icon(Icons.expand_more),
-      onTap: () => _choose(weekday),
-    );
-  }
+  Widget _dayTile(int weekday) => ListTile(
+    contentPadding: const EdgeInsets.fromLTRB(16, 4, 12, 4),
+    title: DayRoutine(weekday: weekday, routine: _routineOf(weekday)),
+    trailing: const Icon(Icons.expand_more),
+    onTap: () => _choose(weekday),
+  );
 }
