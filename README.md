@@ -13,12 +13,12 @@ Es un proyecto personal y abierto: puedes clonarlo, usarlo con tu propia base de
 ## Pantallas
 
 ### Hoy
-- Rutina del día, según tu semana.
+- Rutina del día, según tu semana, con sus ejercicios antes de empezar.
 - Cada ejercicio se marca con un toque y sale con el peso de la última vez. También puedes marcar todo al terminar.
 - Si las series fueron distintas, se anotan una por una.
 
 ### Calendario
-- Rutinas propias, desde cero o a partir de un plan.
+- Rutinas propias, desde cero o a partir de unas ya listas de 2, 3 o 4 días.
 - Planear los días de entrenamiento de la semana, una vez o para los próximos meses.
 - Ver cuáles cumpliste y qué hiciste en cada uno.
 - Registrar después un día que se te olvidó.
@@ -107,13 +107,13 @@ Si `GOOGLE_WEB_CLIENT_ID` está vacío, el botón no aparece. Para activarlo:
 | Qué | Dónde |
 |---|---|
 | Tus rutinas y tu semana | En la app, sin tocar código: Calendario |
-| Los planes para empezar | `assets/routines/plans_es.json` |
+| Las rutinas listas | `assets/routines/plans_es.json` |
 | Los ejercicios y sus métodos | `assets/exercises`, explicado en su [README](assets/exercises/README.md) |
-| Las figuras y el músculo marcado | `tool/exercise_illustrations` |
+| Las figuras y los músculos marcados | `tool/exercise_illustrations` |
 | Los colores | `lib/core/theme/app_colors.dart` |
 | El logo | `lib/core/widgets/app_logo.dart` y `android/app/src/main/res` |
 
-En un plan, `id` es el del ejercicio en `assets/exercises/families_es.json` y `reps` son segundos si el ejercicio se mide en tiempo. `flutter test` avisa si un ejercicio no existe.
+En las rutinas listas, `id` es el del ejercicio en `assets/exercises/families_es.json` y `reps` son segundos si el ejercicio se mide en tiempo. `flutter test` avisa si un ejercicio no existe.
 
 ## Desarrollo
 
