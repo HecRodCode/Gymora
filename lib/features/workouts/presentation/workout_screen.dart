@@ -14,6 +14,7 @@ import '../../exercises/presentation/exercise_providers.dart';
 import '../../routines/domain/routine.dart';
 import '../../routines/presentation/exercise_picker_screen.dart';
 import '../../routines/presentation/routine_providers.dart';
+import '../../warm_up/presentation/warm_up_card.dart';
 import '../domain/suggestions.dart';
 import '../domain/workout.dart';
 import '../domain/workout_item.dart';
@@ -275,6 +276,12 @@ class _WorkoutState extends ConsumerState<_Workout> {
               ),
             ),
             const SizedBox(height: 16),
+            // It is late for that on a past day.
+            if (widget.routine case final routine?
+                when workout.isActive(now) && routine.exercises.isNotEmpty) ...[
+              WarmUpCard(routine),
+              const SizedBox(height: 12),
+            ],
             for (final item in items) ...[
               WorkoutExerciseCard(
                 item: item,
