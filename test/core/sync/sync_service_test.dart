@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymora/core/database/app_database.dart';
 import 'package:gymora/core/sync/sync_service.dart';
+import 'package:gymora/features/calendar/data/plan_repository.dart';
 import 'package:gymora/features/routines/data/routine_repository.dart';
 import 'package:gymora/features/routines/domain/routine.dart';
 import 'package:gymora/features/workouts/data/workout_repository.dart';
@@ -15,12 +16,14 @@ class _Phone {
     sync = SyncService(database, remote);
     routines = RoutineRepository(database);
     workouts = WorkoutRepository(database);
+    plan = PlanRepository(database, userId: 'user-1');
   }
 
   final AppDatabase database;
   late final SyncService sync;
   late final RoutineRepository routines;
   late final WorkoutRepository workouts;
+  late final PlanRepository plan;
 
   Future<List<Routine>> saved() => routines.watchAll().first;
 }
@@ -89,8 +92,8 @@ void main() {
       weightKg: 12.5,
     );
     final id = await phone.workouts.start(routineId: routine.id);
-    await phone.workouts.saveSet(id, set);
-    await phone.workouts.finish(id);
+    await phone.workouts.saveSets(id, set.exerciseId, [set]);
+    await phone.workouts.finish((await phone.workouts.watch(id).first)!);
     await phone.sync.run();
     await otherPhone.sync.run();
 
@@ -100,6 +103,25 @@ void main() {
     expect(there.day, here.day);
     expect(there.startedAt, here.startedAt);
     expect(there.finishedAt, here.finishedAt);
+  });
+
+  test('a day planned on two phones has a single row', () async {
+    final day = DateTime(2026, 12, 28);
+    final other = Routine(name: 'Pierna');
+    await phone.routines.save([routine, other]);
+    await phone.sync.run();
+    await otherPhone.sync.run();
+
+    await phone.plan.save({day: routine.id});
+    await otherPhone.plan.save({day: other.id});
+    await phone.sync.run();
+    await otherPhone.sync.run();
+    await phone.sync.run();
+
+    expect(remote.rows('planned_workouts'), hasLength(1));
+    for (final plan in [phone.plan, otherPhone.plan]) {
+      expect(await plan.watchBetween(day, day).first, {day: other.id});
+    }
   });
 
   test('keeps changes made offline until there is a connection', () async {

@@ -7,23 +7,37 @@ Future<bool> confirm(
   required String message,
   required String action,
   required String cancel,
-}) async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(cancel),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          child: Text(action),
-        ),
-      ],
-    ),
-  );
-  return confirmed ?? false;
-}
+}) async =>
+    await ask(
+      context,
+      title: title,
+      message: message,
+      yes: action,
+      no: cancel,
+    ) ??
+    false;
+
+/// Null when it is closed without answering.
+Future<bool?> ask(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String yes,
+  required String no,
+}) => showDialog<bool>(
+  context: context,
+  builder: (context) => AlertDialog(
+    title: Text(title),
+    content: Text(message),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(false),
+        child: Text(no),
+      ),
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(true),
+        child: Text(yes),
+      ),
+    ],
+  ),
+);

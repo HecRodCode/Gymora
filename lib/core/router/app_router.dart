@@ -6,6 +6,7 @@ import '../../features/auth/presentation/auth_providers.dart';
 import '../../features/auth/presentation/sign_in_screen.dart';
 import '../../features/auth/presentation/verify_code_screen.dart';
 import '../../features/calendar/calendar_screen.dart';
+import '../../features/calendar/presentation/week_plan_screen.dart';
 import '../../features/exercises/presentation/exercise_screen.dart';
 import '../../features/exercises/presentation/exercises_screen.dart';
 import '../../features/progress/progress_screen.dart';
@@ -23,6 +24,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
   // Its screens cover the navigation bar.
   final rootNavigator = GlobalKey<NavigatorState>();
+
+  // Opens from today and from any day in the calendar.
+  GoRoute workout() => GoRoute(
+    path: AppRoutes.workout,
+    parentNavigatorKey: rootNavigator,
+    builder: (context, state) => WorkoutScreen(id: state.pathParameters['id']!),
+    routes: [
+      GoRoute(
+        path: AppRoutes.workoutExercise,
+        parentNavigatorKey: rootNavigator,
+        builder: (context, state) =>
+            ExerciseScreen(id: state.pathParameters['exerciseId']!),
+      ),
+    ],
+  );
 
   final router = GoRouter(
     navigatorKey: rootNavigator,
@@ -58,23 +74,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.today,
                 builder: (context, state) => const TodayScreen(),
-                routes: [
-                  GoRoute(
-                    path: AppRoutes.workout,
-                    parentNavigatorKey: rootNavigator,
-                    builder: (context, state) =>
-                        WorkoutScreen(id: state.pathParameters['id']!),
-                    routes: [
-                      GoRoute(
-                        path: AppRoutes.workoutExercise,
-                        parentNavigatorKey: rootNavigator,
-                        builder: (context, state) => ExerciseScreen(
-                          id: state.pathParameters['exerciseId']!,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                routes: [workout()],
               ),
             ],
           ),
@@ -84,6 +84,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.calendar,
                 builder: (context, state) => const CalendarScreen(),
                 routes: [
+                  workout(),
+                  GoRoute(
+                    path: AppRoutes.week,
+                    parentNavigatorKey: rootNavigator,
+                    builder: (context, state) => const WeekPlanScreen(),
+                  ),
                   GoRoute(
                     path: AppRoutes.plan,
                     builder: (context, state) => const PlansScreen(),

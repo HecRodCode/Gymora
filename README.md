@@ -13,14 +13,15 @@ Es un proyecto personal y abierto: puedes clonarlo, usarlo con tu propia base de
 ## Pantallas
 
 ### Hoy
-- Rutina del día.
-- Registro de series, repeticiones y peso levantado.
-- Cada serie sale con el peso de la última vez.
+- Rutina del día, según tu semana.
+- Cada ejercicio se marca con un toque y sale con el peso de la última vez. También puedes marcar todo al terminar.
+- Si las series fueron distintas, se anotan una por una.
 
 ### Calendario
 - Rutinas propias, desde cero o a partir de un plan.
-- Planear los días de entrenamiento de la semana.
+- Planear los días de entrenamiento de la semana, una vez o para los próximos meses.
 - Ver cuáles cumpliste y qué hiciste en cada uno.
+- Registrar después un día que se te olvidó.
 
 ### Progreso
 - Peso corporal, anotado una o dos veces por semana, en condiciones parecidas. La gráfica muestra el promedio.
@@ -105,7 +106,7 @@ Si `GOOGLE_WEB_CLIENT_ID` está vacío, el botón no aparece. Para activarlo:
 
 | Qué | Dónde |
 |---|---|
-| Tus rutinas | En la app, sin tocar código: Calendario > Mis rutinas |
+| Tus rutinas y tu semana | En la app, sin tocar código: Calendario |
 | Los planes para empezar | `assets/routines/plans_es.json` |
 | Los ejercicios y sus métodos | `assets/exercises`, explicado en su [README](assets/exercises/README.md) |
 | Las figuras y el músculo marcado | `tool/exercise_illustrations` |
@@ -128,9 +129,9 @@ npx supabase@3.8.0 test db    # permisos de las tablas
 
 Está lista cuando se pueda:
 
-- [ ] Planear la semana.
+- [x] Planear la semana.
 - [x] Crear rutinas y ver cómo se hace cada ejercicio.
-- [ ] Registrar un entrenamiento completo.
+- [x] Registrar un entrenamiento completo.
 - [ ] Anotar el peso corporal.
 - [ ] Subir las fotos del mes.
 - [ ] Ver las gráficas.

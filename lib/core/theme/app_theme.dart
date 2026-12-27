@@ -131,6 +131,7 @@ abstract final class AppTheme {
           ),
         ),
       ),
+      dialogTheme: DialogThemeData(backgroundColor: colors.surfaceContainer),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colors.surfaceContainer,
       ),

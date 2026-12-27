@@ -32,6 +32,14 @@ class RoutineExercises extends Table with SyncedTable {
   IntColumn get targetReps => integer()();
 }
 
+@DataClassName('PlannedWorkoutRow')
+class PlannedWorkouts extends Table with SyncedTable {
+  TextColumn get routineId => text()();
+
+  /// Day on the phone, as `yyyy-MM-dd`.
+  TextColumn get plannedOn => text()();
+}
+
 @DataClassName('WorkoutSessionRow')
 class WorkoutSessions extends Table with SyncedTable {
   TextColumn get routineId => text().nullable()();

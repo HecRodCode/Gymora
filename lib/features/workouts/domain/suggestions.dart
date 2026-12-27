@@ -1,5 +1,6 @@
 import '../../routines/domain/routine.dart';
 import 'workout.dart';
+import 'workout_item.dart';
 
 /// The routine that comes after the last one that was done.
 Routine? nextRoutine(List<Routine> routines, List<Workout> latest) {
@@ -12,20 +13,25 @@ Routine? nextRoutine(List<Routine> routines, List<Workout> latest) {
   return routines.first;
 }
 
-/// The weight to start set [number] with: the same as [lastTime], unless
-/// [today] is already going differently. Null when there is nothing to go by.
-double? suggestedWeight({
-  required int number,
-  required List<WorkoutSet> today,
+/// The goal of an exercise with the weights of [lastTime], set by set. Null when
+/// there is no weight to go by.
+List<WorkoutSet>? suggestedSets(
+  WorkoutItem item, {
   required List<WorkoutSet> lastTime,
+  required bool usesBodyWeight,
 }) {
-  WorkoutSet? find(int number) =>
-      lastTime.where((set) => set.number == number).firstOrNull;
-
-  final expected = (find(number) ?? lastTime.lastOrNull)?.weightKg;
-  final before = today.where((set) => set.number < number).lastOrNull;
-  if (before == null) return expected;
-  return find(before.number)?.weightKg == before.weightKg
-      ? expected
-      : before.weightKg;
+  if (lastTime.isEmpty && !usesBodyWeight) return null;
+  return [
+    for (var number = 1; number <= item.targetSets; number++)
+      WorkoutSet(
+        exerciseId: item.exerciseId,
+        number: number,
+        reps: item.targetReps,
+        weightKg:
+            (lastTime.where((set) => set.number == number).firstOrNull ??
+                    lastTime.lastOrNull)
+                ?.weightKg ??
+            0,
+      ),
+  ];
 }

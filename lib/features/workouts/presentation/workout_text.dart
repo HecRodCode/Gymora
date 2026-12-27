@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 
 import '../../exercises/domain/equipment.dart';
 import '../../exercises/domain/exercise.dart';
+import '../../routines/presentation/routine_text.dart';
 import '../domain/workout.dart';
 
 final _weight = NumberFormat('0.##', 'es');
@@ -16,20 +17,20 @@ double? parseWeight(String text) {
   return kg == null ? null : (kg * 100).roundToDouble() / 100;
 }
 
-/// Such as "40 kg × 8", "30 segundos" or "Anota el peso".
-String setText({
-  required double? weightKg,
-  required int reps,
-  required Exercise? exercise,
-}) {
-  if (weightKg == null) return 'Anota el peso';
-  final tracksTime = exercise?.tracksTime ?? false;
-  if (weightKg == 0) return '$reps ${tracksTime ? 'segundos' : 'repeticiones'}';
-  return '${weightText(weightKg)} kg × $reps${tracksTime ? ' s' : ''}';
+/// Such as "40 kg · 4 series de 8", or each set when they are different.
+String setsText(List<WorkoutSet> sets, Exercise? exercise) {
+  final WorkoutSet(:weightKg, :reps) = sets.first;
+  if (sets.any((set) => set.weightKg != weightKg || set.reps != reps)) {
+    return _eachSetText(sets, exercise);
+  }
+  return [
+    if (weightKg > 0) '${weightText(weightKg)} kg',
+    goalText(sets: sets.length, reps: reps, exercise: exercise),
+  ].join(' · ');
 }
 
 /// Such as "40 kg × 8, 8, 7 · 45 kg × 6".
-String lastTimeText(List<WorkoutSet> sets, Exercise? exercise) {
+String _eachSetText(List<WorkoutSet> sets, Exercise? exercise) {
   final parts = <String>[];
   for (var i = 0; i < sets.length; i++) {
     final isSameWeight = i > 0 && sets[i].weightKg == sets[i - 1].weightKg;
@@ -57,8 +58,10 @@ String weightHint(Equipment? equipment) => switch (equipment) {
   _ => 'Pon 0 si no usaste peso.',
 };
 
-/// Such as "1 h 5 min".
-String durationText(Duration duration) {
+/// Such as "1 h 5 min". Null when it is so short that everything was recorded at
+/// once.
+String? durationText(Duration duration) {
+  if (duration.inMinutes < 10) return null;
   final minutes = duration.inMinutes % 60;
   return [
     if (duration.inHours > 0) '${duration.inHours} h',

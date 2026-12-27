@@ -8,6 +8,7 @@ abstract final class AppRoutes {
   static const exercise = ':id';
   static const workout = 'workout/:id';
   static const workoutExercise = 'exercises/:exerciseId';
+  static const week = 'week';
   static const plan = 'plans';
   static const newRoutine = 'routines/new';
   static const routine = 'routines/:id';
@@ -22,9 +23,13 @@ abstract final class AppRoutes {
 
   static String workoutFor(String id) => '$today/workout/$id';
 
-  static String workoutExerciseFor(String id, String exerciseId) =>
-      '${workoutFor(id)}/exercises/${Uri.encodeComponent(exerciseId)}';
+  static String calendarWorkoutFor(String id) => '$calendar/workout/$id';
 
+  /// [workout] is the location of its screen, which opens from several tabs.
+  static String workoutExerciseFor(String workout, String exerciseId) =>
+      '$workout/exercises/${Uri.encodeComponent(exerciseId)}';
+
+  static const weekPlan = '$calendar/$week';
   static const plans = '$calendar/$plan';
   static const createRoutine = '$calendar/$newRoutine';
 

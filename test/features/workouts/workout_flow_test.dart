@@ -48,10 +48,10 @@ void main() {
       final day = DateTime.now().subtract(Duration(days: daysAgo));
       final repository = WorkoutRepository(database, now: () => day);
       final id = await repository.start(routineId: routine.id);
-      for (final set in sets) {
-        await repository.saveSet(id, set);
+      if (sets case [final first, ...]) {
+        await repository.saveSets(id, first.exerciseId, sets);
       }
-      await repository.finish(id);
+      await repository.finish((await repository.watch(id).first)!);
     }
   });
 
@@ -71,159 +71,173 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  final lastLegs = (3, _legs, [_squat(1, 40), _squat(2, 40)]);
+
+  /// Starts the legs routine, which was also the last one that was done.
+  Future<void> startLegs(WidgetTester tester) async {
+    await prepare(tester, done: [lastLegs]);
+    await open(tester);
+    await tap(tester, find.text('Empezar').at(1));
+  }
+
   testWidgets('records the first workout', (tester) async {
     await prepare(tester);
     await open(tester);
     expect(find.text('Te toca'), findsOneWidget);
     await tap(tester, find.text('Empezar').first);
     expect(find.byType(WorkoutScreen), findsOneWidget);
-    expect(find.text('Meta: 2 series de 8'), findsOneWidget);
+    expect(find.text('2 series de 8'), findsOneWidget);
 
     // There is no weight to repeat yet, so it asks for it.
-    await tap(tester, find.byTooltip('Marcar serie 1'));
-    await tap(tester, find.text('Guardar serie'));
+    await tap(tester, find.byTooltip('Marcar Sentadilla'));
+    await tap(tester, find.text('Guardar'));
     expect(find.text('Anota el peso.'), findsOneWidget);
     await tester.enterText(find.byType(TextField), '42,5');
-    await tap(tester, find.text('Guardar serie'));
-    expect(find.byTooltip('Quitar serie 1'), findsOneWidget);
+    await tap(tester, find.text('Guardar'));
+    expect(find.text('42,5 kg · 2 series de 8'), findsOneWidget);
 
-    // From then on, one tap is enough.
-    expect(find.text('42,5 kg × 8'), findsNWidgets(2));
-    await tap(tester, find.byTooltip('Marcar serie 2'));
-
-    // The next exercise opens by itself and needs no weight.
-    expect(find.text('Meta: 1 serie de 30 segundos'), findsOneWidget);
-    await tap(tester, find.byTooltip('Marcar serie 1'));
+    // Nothing to ask when only the body is used.
+    await tap(tester, find.byTooltip('Marcar Plancha'));
     await tap(tester, find.text('Terminar entrenamiento'));
 
     expect(find.text('Entrenamiento de hoy, listo'), findsOneWidget);
     expect(find.text('La próxima vez'), findsOneWidget);
     final workout = (await saved(tester)).single;
     expect(workout.finishedAt, isNotNull);
-    expect(workout.sets, hasLength(3));
     expect(workout.setsOf('Barbell_Squat'), [_squat(1, 42.5), _squat(2, 42.5)]);
     expect(workout.setsOf('Plank').single.weightKg, 0);
   });
 
-  testWidgets('suggests what comes next and the last weights', (tester) async {
-    await prepare(
-      tester,
-      done: [
-        (5, _legs, [_squat(1, 40), _squat(2, 45, reps: 6)]),
-        (
-          2,
-          _back,
-          [
-            const WorkoutSet(
-              exerciseId: 'Face_Pull',
-              number: 1,
-              reps: 15,
-              weightKg: 10,
-            ),
-          ],
-        ),
-      ],
-    );
-    await open(tester);
-    await tap(tester, find.text('Empezar').first);
+  testWidgets('marks everything at the end', (tester) async {
+    await startLegs(tester);
+    await tap(tester, find.text('Terminar entrenamiento'));
+    expect(find.text('¿Hiciste todo?'), findsOneWidget);
+    expect(find.text('Sentadilla, Plancha.'), findsOneWidget);
+    await tap(tester, find.text('Sí, marcar'));
 
-    expect(find.text('Última vez: 40 kg × 8 · 45 kg × 6'), findsOneWidget);
-    expect(find.text('40 kg × 8'), findsOneWidget);
-    expect(find.text('45 kg × 8'), findsOneWidget);
+    expect(find.text('Entrenamiento de hoy, listo'), findsOneWidget);
+    final workout = (await saved(tester)).first;
+    expect(workout.setsOf('Barbell_Squat'), [_squat(1, 40), _squat(2, 40)]);
+    expect(workout.setsOf('Plank'), hasLength(1));
   });
 
-  testWidgets('corrects and removes a set', (tester) async {
-    await prepare(
-      tester,
-      done: [
-        (3, _legs, [_squat(1, 40)]),
-      ],
-    );
+  testWidgets('asks for the unknown weights at the end', (tester) async {
+    await prepare(tester);
     await open(tester);
-    await tap(tester, find.text('Empezar').at(1));
-    await tap(tester, find.byTooltip('Marcar serie 1'));
+    await tap(tester, find.text('Empezar').first);
+    await tap(tester, find.text('Terminar entrenamiento'));
+    await tap(tester, find.text('Sí, marcar'));
+    await tester.enterText(find.byType(TextField), '30');
+    await tap(tester, find.text('Guardar'));
 
-    await tap(tester, find.text('40 kg × 8').first);
+    expect(find.text('Entrenamiento de hoy, listo'), findsOneWidget);
+    expect((await saved(tester)).single.sets, hasLength(3));
+  });
+
+  testWidgets('finishes with only what was done', (tester) async {
+    await startLegs(tester);
+    await tap(tester, find.byTooltip('Marcar Sentadilla'));
+    await tap(tester, find.text('Terminar entrenamiento'));
+    expect(find.text('¿Hiciste también lo que falta?'), findsOneWidget);
+    expect(find.text('Plancha.'), findsOneWidget);
+
+    // Closing the question goes back to the workout.
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(find.byType(WorkoutScreen), findsOneWidget);
+
+    await tap(tester, find.text('Terminar entrenamiento'));
+    await tap(tester, find.text('No'));
+    expect(find.text('Entrenamiento de hoy, listo'), findsOneWidget);
+    expect((await saved(tester)).first.sets, hasLength(2));
+  });
+
+  testWidgets('forgets a workout where nothing was done', (tester) async {
+    await prepare(tester);
+    await open(tester);
+    await tap(tester, find.text('Empezar').first);
+    await tap(tester, find.text('Terminar entrenamiento'));
+    await tap(tester, find.text('No'));
+
+    expect(find.text('Te toca'), findsOneWidget);
+    expect(await saved(tester), isEmpty);
+  });
+
+  testWidgets('writes down sets that were different', (tester) async {
+    await startLegs(tester);
+    await tap(tester, find.text('Sentadilla'));
+    expect(find.text('Última vez: 40 kg · 2 series de 8'), findsOneWidget);
     await tap(tester, find.byTooltip('Peso: más'));
-    await tap(tester, find.byTooltip('Repeticiones: menos'));
-    await tap(tester, find.text('Guardar serie'));
-    expect((await saved(tester)).first.sets, [_squat(1, 42.5, reps: 7)]);
+    await tap(tester, find.text('Las series fueron distintas'));
+    await tap(tester, find.byTooltip('Series: más'));
 
-    await tap(tester, find.byTooltip('Quitar serie 1'));
+    // Weight and repetitions of each of the three sets.
+    await tester.enterText(find.byType(TextField).at(3), '6');
+    await tester.enterText(find.byType(TextField).at(4), '');
+    await tap(tester, find.text('Guardar'));
+    expect(find.text('Anota el peso de la serie 3.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).at(4), '45');
+    await tap(tester, find.text('Guardar'));
+
+    expect(find.text('42,5 kg × 8, 6 · 45 kg × 8'), findsOneWidget);
+    expect((await saved(tester)).first.sets, [
+      _squat(1, 42.5),
+      _squat(2, 42.5, reps: 6),
+      _squat(3, 45),
+    ]);
+  });
+
+  testWidgets('removes an exercise that was not done', (tester) async {
+    await startLegs(tester);
+    await tap(tester, find.byTooltip('Marcar Sentadilla'));
+    await tap(tester, find.byTooltip('Desmarcar Sentadilla'));
+    expect((await saved(tester)).first.sets, isEmpty);
+
+    await tap(tester, find.byTooltip('Marcar Sentadilla'));
+    await tap(tester, find.text('Sentadilla'));
+    await tap(tester, find.text('No lo hice'));
     expect((await saved(tester)).first.sets, isEmpty);
   });
 
   testWidgets('continues a workout after leaving it', (tester) async {
-    await prepare(
-      tester,
-      done: [
-        (3, _legs, [_squat(1, 40)]),
-      ],
-    );
-    await open(tester);
-    await tap(tester, find.text('Empezar').at(1));
-    await tap(tester, find.byTooltip('Marcar serie 1'));
+    await startLegs(tester);
+    await tap(tester, find.byTooltip('Marcar Sentadilla'));
     await tap(tester, find.byType(BackButton));
 
     expect(find.text('En curso'), findsOneWidget);
-    expect(find.text('1 de 3 series'), findsOneWidget);
+    expect(find.text('1 de 2 ejercicios'), findsOneWidget);
     await tap(tester, find.text('Continuar'));
-    expect(find.byTooltip('Quitar serie 1'), findsOneWidget);
+    expect(find.byTooltip('Desmarcar Sentadilla'), findsOneWidget);
   });
 
-  testWidgets('asks before finishing with sets left', (tester) async {
-    await prepare(
-      tester,
-      done: [
-        (3, _legs, [_squat(1, 40)]),
-      ],
-    );
-    await open(tester);
-    await tap(tester, find.text('Empezar').at(1));
-    expect(find.text('Terminar entrenamiento'), findsNothing);
-    await tap(tester, find.byTooltip('Marcar serie 1'));
-
-    await tap(tester, find.text('Terminar entrenamiento'));
-    expect(find.text('Te faltan 2 series.'), findsOneWidget);
-    await tap(tester, find.text('Seguir entrenando'));
-    expect(find.byType(WorkoutScreen), findsOneWidget);
-
-    await tap(tester, find.text('Terminar entrenamiento'));
-    await tap(tester, find.text('Terminar'));
-    expect(find.text('Entrenamiento de hoy, listo'), findsOneWidget);
-  });
-
-  testWidgets('adds a set and another exercise', (tester) async {
-    await prepare(
-      tester,
-      done: [
-        (3, _legs, [_squat(1, 40)]),
-      ],
-    );
-    await open(tester);
-    await tap(tester, find.text('Empezar').at(1));
-    await tap(tester, find.text('Agregar serie'));
-    await tap(tester, find.byTooltip('Marcar serie 3'));
-    expect((await saved(tester)).first.sets, [_squat(3, 40)]);
-
+  testWidgets('adds another exercise', (tester) async {
+    await startLegs(tester);
     await tap(tester, find.text('Agregar ejercicio'));
     await tester.enterText(find.byType(TextField), 'goblet');
     await tester.pumpAndSettle();
     await tap(tester, find.byType(ExerciseTile));
+    await tester.enterText(find.byType(TextField), '16');
+    await tap(tester, find.text('Guardar'));
+
     expect(find.text('Goblet'), findsOneWidget);
-    expect(find.text('Meta: 3 series de 10'), findsOneWidget);
+    expect(find.text('16 kg · 3 series de 10'), findsOneWidget);
   });
 
   testWidgets('opens the guide and comes back', (tester) async {
-    await prepare(tester);
-    await open(tester);
-    await tap(tester, find.text('Empezar').first);
-    await tap(tester, find.text('Cómo se hace'));
-    expect(find.byType(ExerciseScreen), findsOneWidget);
-
-    await tester.tap(find.byType(BackButton));
-    await tester.pumpAndSettle();
-    expect(find.text('Meta: 2 series de 8'), findsOneWidget);
+    await startLegs(tester);
+    for (final open in [
+      () => tap(tester, find.bySemanticsLabel('Cómo se hace: Sentadilla')),
+      () async {
+        await tap(tester, find.text('Sentadilla'));
+        await tap(tester, find.text('Cómo se hace'));
+      },
+    ]) {
+      await open();
+      expect(find.byType(ExerciseScreen), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(WorkoutScreen), findsOneWidget);
+    }
   });
 
   testWidgets('deletes a workout started by mistake', (tester) async {
@@ -255,20 +269,14 @@ void main() {
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
         }
 
-        await prepare(
-          tester,
-          done: [
-            (3, _back, [_squat(1, 40)]),
-          ],
-        );
-        await open(tester);
-        await check('today');
-        await tap(tester, find.text('Empezar').first);
-        await tap(tester, find.byTooltip('Marcar serie 1'));
+        await startLegs(tester);
+        await tap(tester, find.byTooltip('Marcar Sentadilla'));
         await check('workout');
-        await tap(tester, find.text('40 kg × 8').last);
-        await check('set');
-        await tap(tester, find.text('Guardar serie'));
+        await tap(tester, find.text('Sentadilla'));
+        await check('sets');
+        await tap(tester, find.text('Las series fueron distintas'));
+        await check('different sets');
+        await tap(tester, find.text('Guardar'));
         await tap(tester, find.byType(BackButton));
         await check('in progress');
         semantics.dispose();

@@ -37,7 +37,18 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Lists do not build what is far from the screen.
+  Future<void> reach(WidgetTester tester, Finder finder) async {
+    if (finder.evaluate().isNotEmpty) return;
+    await tester.scrollUntilVisible(
+      finder,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+  }
+
   Future<void> tap(WidgetTester tester, Finder finder) async {
+    await reach(tester, finder);
     await Scrollable.maybeOf(tester.element(finder))?.position
         .ensureVisible(tester.renderObject(finder), alignment: 0.5);
     await tester.pumpAndSettle();
@@ -137,7 +148,7 @@ void main() {
     expect(find.text('4 series de 9'), findsOneWidget);
 
     await tap(tester, find.text('Guardar'));
-    expect(find.text('Mis rutinas'), findsOneWidget);
+    expect(find.text('Planear la semana'), findsOneWidget);
     final created = (await saved(tester)).single;
     expect(created.name, 'Pierna');
     final RoutineExercise(:exerciseId, :sets, :reps) = created.exercises.single;
@@ -244,6 +255,7 @@ void main() {
     );
     await tester.tap(find.text('Calendario'));
     await tester.pumpAndSettle();
+    await reach(tester, find.text('Espalda y bíceps'));
     expect(find.text('Espalda y bíceps'), findsOneWidget);
     expect(find.text('Elegir un plan'), findsNothing);
   });

@@ -42,30 +42,36 @@ void main() {
     });
   });
 
-  group('weight', () {
-    double? suggest(int number, List<double> today, List<double> lastTime) {
-      List<WorkoutSet> sets(List<double> weights) => [
-        for (final (i, weight) in weights.indexed) _set(i + 1, weight),
-      ];
-      return suggestedWeight(
-        number: number,
-        today: sets(today),
-        lastTime: sets(lastTime),
+  group('suggested sets', () {
+    const item = WorkoutItem(exerciseId: 'a', targetSets: 3, targetReps: 10);
+    List<double>? weights(
+      List<double> lastTime, {
+      bool usesBodyWeight = false,
+    }) {
+      final sets = suggestedSets(
+        item,
+        lastTime: [
+          for (final (i, weight) in lastTime.indexed) _set(i + 1, weight),
+        ],
+        usesBodyWeight: usesBodyWeight,
       );
+      expect(sets?.map((s) => (s.number, s.reps)) ?? const [], [
+        if (sets != null)
+          for (var number = 1; number <= 3; number++) (number, 10),
+      ]);
+      return sets?.map((set) => set.weightKg).toList();
     }
 
-    test('repeats the last time, set by set', () {
-      expect(suggest(1, [], [40, 45, 50]), 40);
-      expect(suggest(2, [40], [40, 45, 50]), 45);
-      expect(suggest(4, [40, 45, 50], [40, 45, 50]), 50);
+    test('repeat the last weights with the goal of the routine', () {
+      expect(weights([40, 45, 50, 55]), [40, 45, 50]);
+      expect(weights([40, 45]), [40, 45, 45]);
     });
 
-    test('follows today once it changes', () {
-      expect(suggest(2, [42.5], [40, 40, 40]), 42.5);
-      expect(suggest(3, [40, 40, 40], []), 40);
+    test('are unknown the first time, unless only the body is used', () {
+      expect(weights([]), isNull);
+      expect(weights([], usesBodyWeight: true), [0, 0, 0]);
+      expect(weights([5], usesBodyWeight: true), [5, 5, 5]);
     });
-
-    test('is unknown the first time', () => expect(suggest(1, [], []), isNull));
   });
 
   test('a workout joins its routine and what was added', () {
@@ -89,8 +95,8 @@ void main() {
       [for (final i in items) (i.exerciseId, i.targetSets, i.targetReps)],
       [('a', 4, 8), ('b', 2, 10), ('c', 3, 8)],
     );
-    expect(workoutProgress(items, workout), (done: 4, total: 9));
+    expect(workoutProgress(items, workout), (done: 2, total: 3));
     expect(items.last.isDoneIn(workout), isTrue);
-    expect(items.first.isDoneIn(workout), isFalse);
+    expect(items[1].isDoneIn(workout), isFalse);
   });
 }
