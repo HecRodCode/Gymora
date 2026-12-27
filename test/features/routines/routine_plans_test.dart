@@ -19,6 +19,15 @@ void main() {
     }
   });
 
+  // Their names tell which plans are in use.
+  test('the plans do not share routine names', () {
+    final names = [
+      for (final plan in testPlans)
+        for (final routine in plan.routines) routine.name,
+    ];
+    expect(names.toSet(), hasLength(names.length));
+  });
+
   test('using a plan twice creates different routines', () {
     final plan = testPlans.first;
     final ids = {

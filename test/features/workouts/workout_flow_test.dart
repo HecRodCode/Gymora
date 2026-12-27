@@ -4,6 +4,7 @@ import 'package:gymora/features/exercises/presentation/exercise_screen.dart';
 import 'package:gymora/features/exercises/presentation/exercise_tile.dart';
 import 'package:gymora/features/routines/data/routine_repository.dart';
 import 'package:gymora/features/routines/domain/routine.dart';
+import 'package:gymora/features/routines/presentation/routine_screen.dart';
 import 'package:gymora/features/workouts/data/workout_repository.dart';
 import 'package:gymora/features/workouts/domain/workout.dart';
 import 'package:gymora/features/workouts/presentation/workout_screen.dart';
@@ -77,7 +78,8 @@ void main() {
   Future<void> startLegs(WidgetTester tester) async {
     await prepare(tester, done: [lastLegs]);
     await open(tester);
-    await tap(tester, find.text('Empezar').at(1));
+    await tap(tester, find.text('Pierna'));
+    await tap(tester, find.text('Empezar'));
   }
 
   testWidgets('records the first workout', (tester) async {
@@ -197,6 +199,31 @@ void main() {
     await tap(tester, find.text('Sentadilla'));
     await tap(tester, find.text('No lo hice'));
     expect((await saved(tester)).first.sets, isEmpty);
+  });
+
+  testWidgets('shows what a routine includes before starting it', (
+    tester,
+  ) async {
+    await prepare(tester);
+    await open(tester);
+    await tap(tester, find.text('Ver ejercicios'));
+    expect(find.byType(RoutineScreen), findsOneWidget);
+    expect(find.text('2 series de 8'), findsOneWidget);
+    expect(await saved(tester), isEmpty);
+
+    // Its guides and the editor come back here, not to another tab.
+    await tap(tester, find.text('Sentadilla'));
+    expect(find.byType(ExerciseScreen), findsOneWidget);
+    await tap(tester, find.byType(BackButton));
+    await tap(tester, find.byTooltip('Editar rutina'));
+    await tap(tester, find.byType(BackButton));
+    await tap(tester, find.byType(BackButton));
+    expect(find.text('Te toca'), findsOneWidget);
+
+    await tap(tester, find.text('Espalda'));
+    await tap(tester, find.text('Empezar'));
+    expect(find.byType(WorkoutScreen), findsOneWidget);
+    expect((await saved(tester)).single.routineId, _back.id);
   });
 
   testWidgets('continues a workout after leaving it', (tester) async {
