@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database_provider.dart';
 import '../../../core/files/photo_files_provider.dart';
-import '../data/heavier_exercises_store.dart';
+import '../data/chosen_weights_store.dart';
 import '../data/workout_repository.dart';
 import '../domain/workout.dart';
 
@@ -33,28 +33,25 @@ final lastTimesProvider = StreamProvider.autoDispose
           Stream.value(const {}),
     );
 
-/// The exercises that the user does with more weight in a workout.
-final heavierExercisesProvider =
-    NotifierProvider<HeavierExercisesNotifier, HeavierExercises>(
-      HeavierExercisesNotifier.new,
+/// The weights that the user changed in the last workout.
+final chosenWeightsProvider =
+    NotifierProvider<ChosenWeightsNotifier, ChosenWeights>(
+      ChosenWeightsNotifier.new,
     );
 
-class HeavierExercisesNotifier extends Notifier<HeavierExercises> {
-  late HeavierExercisesStore _store;
+class ChosenWeightsNotifier extends Notifier<ChosenWeights> {
+  late ChosenWeightsStore _store;
 
   @override
-  HeavierExercises build() {
-    _store = HeavierExercisesStore(ref.watch(storageProvider));
+  ChosenWeights build() {
+    _store = ChosenWeightsStore(ref.watch(storageProvider));
     return _store.read();
   }
 
-  void choose(String workoutId, String exerciseId, {required bool isHeavier}) {
-    final ids = state.of(workoutId);
-    state = HeavierExercises(
+  void choose(String workoutId, String exerciseId, double kg) {
+    state = ChosenWeights(
       workoutId: workoutId,
-      exerciseIds: isHeavier
-          ? {...ids, exerciseId}
-          : ({...ids}..remove(exerciseId)),
+      weights: {...state.of(workoutId), exerciseId: kg},
     );
     _store.write(state);
   }
