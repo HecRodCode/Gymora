@@ -14,6 +14,7 @@ class WeightStepper extends StatelessWidget {
     required this.exercise,
     required this.kg,
     required this.next,
+    required this.step,
     required this.onChanged,
     required this.onType,
   });
@@ -28,6 +29,9 @@ class WeightStepper extends StatelessWidget {
   /// The one to try, which stands out until it is reached. Null when it is not
   /// time for it.
   final double? next;
+
+  /// Kilos that each button changes, or null for the usual ones.
+  final double? step;
   final ValueChanged<double> onChanged;
   final VoidCallback onType;
 
@@ -45,7 +49,7 @@ class WeightStepper extends StatelessWidget {
           isNext: kg != null && next != null && next < kg,
           onPressed: kg == null || kg == 0
               ? null
-              : () => onChanged(lessWeight(kg, equipment)),
+              : () => onChanged(lessWeight(kg, equipment, step: step)),
         ),
         Expanded(
           child: Semantics(
@@ -84,7 +88,7 @@ class WeightStepper extends StatelessWidget {
           isNext: kg != null && next != null && next > kg,
           onPressed: kg == WorkoutSet.maxWeightKg
               ? null
-              : () => onChanged(moreWeight(kg, equipment)),
+              : () => onChanged(moreWeight(kg, equipment, step: step)),
         ),
       ],
     );

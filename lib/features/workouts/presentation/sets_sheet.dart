@@ -18,6 +18,7 @@ class SetsSheet extends StatefulWidget {
   const SetsSheet._({
     required this.title,
     required this.exercise,
+    required this.weightStep,
     required this.item,
     required this.initial,
     required this.lastTime,
@@ -29,6 +30,9 @@ class SetsSheet extends StatefulWidget {
 
   /// Null when it is not in the catalog of this version of the app.
   final Exercise? exercise;
+
+  /// Kilos that − and + change, or null for the usual ones.
+  final double? weightStep;
   final WorkoutItem item;
 
   /// Null when the weight is unknown.
@@ -45,6 +49,7 @@ class SetsSheet extends StatefulWidget {
     BuildContext context, {
     required String title,
     required Exercise? exercise,
+    required double? weightStep,
     required WorkoutItem item,
     required List<WorkoutSet>? initial,
     required List<WorkoutSet> lastTime,
@@ -58,6 +63,7 @@ class SetsSheet extends StatefulWidget {
     builder: (context) => SetsSheet._(
       title: title,
       exercise: exercise,
+      weightStep: weightStep,
       item: item,
       initial: initial,
       lastTime: lastTime,
@@ -194,8 +200,16 @@ class _SetsSheetState extends State<SetsSheet> {
           if (_rows.isEmpty) ...[
             WeightField(
               controller: _weight,
-              more: (kg) => moreWeight(kg, widget.exercise?.equipment),
-              less: (kg) => lessWeight(kg, widget.exercise?.equipment),
+              more: (kg) => moreWeight(
+                kg,
+                widget.exercise?.equipment,
+                step: widget.weightStep,
+              ),
+              less: (kg) => lessWeight(
+                kg,
+                widget.exercise?.equipment,
+                step: widget.weightStep,
+              ),
               max: WorkoutSet.maxWeightKg,
               autofocus: widget.initial == null,
               onChanged: () => setState(() => _error = null),

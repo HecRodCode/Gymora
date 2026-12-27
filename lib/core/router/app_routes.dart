@@ -8,6 +8,7 @@ abstract final class AppRoutes {
   static const account = '/account';
   static const exercise = ':id';
   static const reminder = 'reminders';
+  static const training = 'training';
   static const workout = 'workout/:id';
   static const nestedExercise = 'exercises/:exerciseId';
   static const warmUp = 'warm-up/:routineId';
@@ -44,6 +45,7 @@ abstract final class AppRoutes {
   static const weekPlan = '$calendar/$week';
   static const plans = '$calendar/$plan';
   static const reminders = '$account/$reminder';
+  static const trainingSettings = '$account/$training';
   static const weights = '$progress/$weight';
 
   /// Asks for the weight as soon as it opens.

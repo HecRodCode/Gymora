@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymora/features/exercises/domain/equipment.dart';
 import 'package:gymora/features/workouts/data/chosen_weights_store.dart';
+import 'package:gymora/features/workouts/domain/training_settings.dart';
 import 'package:gymora/features/workouts/domain/weight_increase.dart';
 import 'package:gymora/features/workouts/domain/weight_steps.dart';
 import 'package:gymora/features/workouts/domain/workout.dart';
@@ -32,11 +33,16 @@ void main() {
   );
 
   /// The weight to try for a goal of 2 sets of 8.
-  double? next(String id, List<ExerciseSession> lastTimes) => nextWeight(
+  double? next(
+    String id,
+    List<ExerciseSession> lastTimes, {
+    TrainingSettings settings = const TrainingSettings(),
+  }) => nextWeight(
     WorkoutItem(exerciseId: id, targetSets: 2, targetReps: 8),
     exercise: testCatalog.familyOf(id)!.methodFor(id).exercise,
     lastTimes: lastTimes,
     day: today,
+    settings: settings,
   );
 
   /// The next weight after doing everything twice with this one.
@@ -51,6 +57,21 @@ void main() {
     test('comes after reaching the goal twice in a row', () {
       expect(next(_barbell, [done, done]), 42.5);
       expect(next(_barbell, [done]), isNull);
+    });
+
+    test('comes when the user chose', () {
+      const once = TrainingSettings(timesToIncrease: 1);
+      const three = TrainingSettings(timesToIncrease: 3);
+      const never = TrainingSettings(timesToIncrease: TrainingSettings.never);
+      expect(next(_barbell, [done], settings: once), 42.5);
+      expect(next(_barbell, [done, done], settings: three), isNull);
+      expect(next(_barbell, [done, done, done], settings: three), 42.5);
+      expect(next(_barbell, [done, done, done], settings: never), isNull);
+    });
+
+    test('is what the gym has', () {
+      final fives = const TrainingSettings().withStep(WeightKind.bar, 5);
+      expect(next(_barbell, [done, done], settings: fives), 45);
     });
 
     test('waits when some repetitions or sets were missing', () {
@@ -123,6 +144,13 @@ void main() {
         expect(more, greaterThan(kg));
         expect(lessWeight(more, equipment), kg, reason: '$kg $equipment');
       }
+    });
+
+    test('change what the user chose, but not where to start', () {
+      expect(moreWeight(6, Equipment.dumbbell, step: 2), 8);
+      expect(lessWeight(6, Equipment.dumbbell, step: 2), 4);
+      expect(lessWeight(3, Equipment.barbell, step: 5), 0);
+      expect(moreWeight(null, Equipment.barbell, step: 5), 20);
     });
 
     test('stay between nothing and the limit', () {

@@ -88,8 +88,13 @@ class RemindersScreen extends ConsumerWidget {
               title: 'Peso',
               children: [
                 reminder(ReminderKind.weight, 'Pesarte', 'Una vez por semana.'),
-                _WeekdayTile(
-                  weekday: settings.weightWeekday,
+                ChoiceTile(
+                  title: 'Día',
+                  selected: settings.weightWeekday,
+                  options: [
+                    for (var day = 1; day <= DateTime.daysPerWeek; day++)
+                      Choice(day, weekdayTitle(day)),
+                  ],
                   onChanged: (weekday) =>
                       save(settings.copyWith(weightWeekday: weekday)),
                 ),
@@ -235,39 +240,5 @@ class _TimeTile extends StatelessWidget {
             onPressed: onReset,
             icon: const Icon(Icons.close),
           ),
-  );
-}
-
-class _WeekdayTile extends StatelessWidget {
-  const _WeekdayTile({required this.weekday, required this.onChanged});
-
-  final int weekday;
-  final ValueChanged<int> onChanged;
-
-  Future<void> _choose(BuildContext context) async {
-    final chosen = await showDialog<int>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: const Text('Día'),
-        children: [
-          for (var day = 1; day <= DateTime.daysPerWeek; day++)
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-              title: Text(weekdayTitle(day)),
-              selected: day == weekday,
-              trailing: day == weekday ? const Icon(Icons.check) : null,
-              onTap: () => Navigator.of(context).pop(day),
-            ),
-        ],
-      ),
-    );
-    if (chosen != null) onChanged(chosen);
-  }
-
-  @override
-  Widget build(BuildContext context) => SettingTile(
-    title: 'Día',
-    value: weekdayTitle(weekday),
-    onTap: () => _choose(context),
   );
 }

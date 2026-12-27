@@ -141,7 +141,7 @@ void main() {
     final current = await workout(12, [squat(1, 50)]);
     await workout(15, [squat(1, 60)]);
 
-    final lastTimes = await repository.watchLastTimes(current).first;
+    final lastTimes = await repository.watchLastTimes(current, count: 2).first;
     expect(lastTimes.keys, unorderedEquals(['Barbell_Squat', 'Barbell_Curl']));
     final squats = lastTimes['Barbell_Squat']!;
     expect(squats.map((s) => s.day.day), [5, 1]);

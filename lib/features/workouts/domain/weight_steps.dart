@@ -5,13 +5,15 @@ import '../../exercises/domain/exercise.dart';
 import 'workout.dart';
 import 'workout_item.dart';
 
-/// The next weight that a gym usually has. From null, one to start with.
-double moreWeight(double? kg, Equipment? equipment) =>
+/// The next weight, [step] kilos more or what a gym usually has. From null, one
+/// to start with.
+double moreWeight(double? kg, Equipment? equipment, {double? step}) =>
     math.min(switch ((kg, equipment)) {
       // The bar alone.
       (null, Equipment.barbell) => 20,
       (null, Equipment.dumbbell) => 5,
       (null, _) => 10,
+      (final kg?, _) when step != null => kg + step,
       (final kg?, Equipment.dumbbell) when kg < 10 => kg + 1,
       // Some gyms have them every 2 kg.
       (final kg?, Equipment.dumbbell) when kg % 2.5 != 0 => kg + 2,
@@ -20,9 +22,10 @@ double moreWeight(double? kg, Equipment? equipment) =>
     }, WorkoutSet.maxWeightKg);
 
 /// The one before, down to no weight.
-double lessWeight(double kg, Equipment? equipment) => math.max(
+double lessWeight(double kg, Equipment? equipment, {double? step}) => math.max(
   kg -
       switch (equipment) {
+        _ when step != null => step,
         Equipment.dumbbell when kg <= 10 => 1,
         Equipment.dumbbell when kg % 2.5 != 0 => 2,
         Equipment.machine || Equipment.cable when kg > 20 => 5,
