@@ -36,6 +36,7 @@ flutter:
     - assets/exercises/families_es.json
     - assets/exercises/guides_es.json
     - assets/exercises/illustrations/
+    - assets/routines/plans_es.json
   fonts:
     - family: Barlow Condensed
       fonts:

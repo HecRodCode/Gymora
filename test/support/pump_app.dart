@@ -11,6 +11,9 @@ import 'package:gymora/features/auth/presentation/auth_providers.dart';
 import 'package:gymora/features/exercises/data/exercise_catalog_loader.dart';
 import 'package:gymora/features/exercises/domain/exercise_catalog.dart';
 import 'package:gymora/features/exercises/presentation/exercise_providers.dart';
+import 'package:gymora/features/routines/data/routine_plan_loader.dart';
+import 'package:gymora/features/routines/domain/routine_plan.dart';
+import 'package:gymora/features/routines/presentation/routine_providers.dart';
 
 import 'fake_auth_repository.dart';
 import 'fake_remote_tables.dart';
@@ -20,6 +23,10 @@ import 'test_database.dart';
 final ExerciseCatalog testCatalog = parseExerciseCatalog([
   for (final file in exerciseCatalogFiles) File(file).readAsStringSync(),
 ]);
+
+final List<RoutinePlan> testPlans = parseRoutinePlans(
+  File(routinePlansFile).readAsStringSync(),
+);
 
 /// Runs the whole app on a small phone screen.
 Future<void> pumpApp(
@@ -39,6 +46,7 @@ Future<void> pumpApp(
       overrides: [
         authRepositoryProvider.overrideWithValue(auth),
         exerciseCatalogProvider.overrideWith((ref) => testCatalog),
+        routinePlansProvider.overrideWith((ref) => testPlans),
         databaseProvider.overrideWith(
           (ref) => ref.watch(currentUserProvider) == null ? null : data,
         ),
