@@ -5,11 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../calendar/domain/week_plan.dart';
+import '../../calendar/presentation/day_routine.dart';
 import '../domain/routine_plan.dart';
 import 'routine_providers.dart';
-import 'routine_text.dart';
 
-/// Plans to start with. Using one adds its routines to the user's.
+/// Weeks of routines to start with. Using one copies them to the user's.
 class PlansScreen extends ConsumerWidget {
   const PlansScreen({super.key});
 
@@ -24,7 +25,7 @@ class PlansScreen extends ConsumerWidget {
         AsyncValue(hasError: true) => const Padding(
           padding: EdgeInsets.all(20),
           child: EmptyState(
-            title: 'No se pudieron abrir los planes',
+            title: 'No se pudieron abrir',
             message: 'Cierra la app y ábrela otra vez.',
           ),
         ),
@@ -40,12 +41,12 @@ class PlansScreen extends ConsumerWidget {
       children: [
         Semantics(
           header: true,
-          child: Text('Planes', style: theme.textTheme.headlineLarge),
+          child: Text('Rutinas listas', style: theme.textTheme.headlineLarge),
         ),
         const SizedBox(height: 6),
         Text(
-          'Son un punto de partida. Sus rutinas se agregan a las tuyas y '
-          'puedes cambiarlas cuando quieras.',
+          '¿Cuántos días vas al gym? Elige una semana. Después puedes '
+          'cambiarla.',
           style: theme.textTheme.bodyLarge?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -73,17 +74,23 @@ class _PlanCardState extends ConsumerState<PlanCard> {
   // Created once so that a double tap does not save it twice.
   late final _routines = widget.plan.createRoutines();
 
-  void _use() {
-    ref.read(routineRepositoryProvider)?.save(_routines);
-    context.go(AppRoutes.calendar);
+  Future<void> _use({required bool isFirst}) async {
+    await ref.read(routineRepositoryProvider)?.save(_routines);
+    // With the first routines, the next step is to give each one its day.
+    if (mounted) context.go(isFirst ? AppRoutes.weekPlan : AppRoutes.calendar);
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodyMedium?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
+    final week = suggestedWeek(_routines);
+    final mine = ref
+        .watch(routinesProvider)
+        .value
+        ?.map((routine) => routine.name)
+        .toSet();
+    final hasThem =
+        mine?.containsAll(_routines.map((routine) => routine.name)) ?? false;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -96,21 +103,33 @@ class _PlanCardState extends ConsumerState<PlanCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(widget.plan.name, style: theme.textTheme.headlineSmall),
-            const SizedBox(height: 4),
-            Text(widget.plan.description, style: muted),
-            for (final routine in _routines) ...[
-              const SizedBox(height: 12),
-              Text(
-                routine.name,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  height: 1.25,
-                ),
+            for (final routine in _routines)
+              for (final MapEntry(key: weekday, value: id) in week.entries)
+                if (id == routine.id) ...[
+                  const SizedBox(height: 16),
+                  DayRoutine(weekday: weekday, routine: routine),
+                ],
+            const SizedBox(height: 20),
+            if (hasThem)
+              Row(
+                spacing: 8,
+                children: [
+                  const Icon(Icons.check),
+                  Expanded(
+                    child: Text(
+                      'Ya está en Mis rutinas',
+                      style: theme.textTheme.bodyLarge,
+                    ),
+                  ),
+                ],
+              )
+            else
+              FilledButton(
+                onPressed: mine == null
+                    ? null
+                    : () => _use(isFirst: mine.isEmpty),
+                child: const Text('Usar esta semana'),
               ),
-              Text(routineSummary(routine), style: muted),
-            ],
-            const SizedBox(height: 16),
-            FilledButton(onPressed: _use, child: const Text('Usar este plan')),
           ],
         ),
       ),

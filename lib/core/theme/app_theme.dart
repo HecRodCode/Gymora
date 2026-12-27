@@ -131,6 +131,16 @@ abstract final class AppTheme {
           ),
         ),
       ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          minimumSize: const Size.fromHeight(44),
+          foregroundColor: colors.onSurface,
+          selectedForegroundColor: AppColors.ink,
+          selectedBackgroundColor: AppColors.yellow,
+          side: BorderSide(color: colors.outlineVariant),
+          textStyle: buttonText,
+        ),
+      ),
       dialogTheme: DialogThemeData(backgroundColor: colors.surfaceContainer),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colors.surfaceContainer,
