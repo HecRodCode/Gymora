@@ -6,16 +6,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gymora/app.dart';
 import 'package:gymora/core/database/app_database.dart';
 import 'package:gymora/core/database/database_provider.dart';
+import 'package:gymora/core/device.dart';
+import 'package:gymora/core/files/photo_files_provider.dart';
 import 'package:gymora/core/sync/sync_providers.dart';
 import 'package:gymora/features/auth/presentation/auth_providers.dart';
 import 'package:gymora/features/exercises/data/exercise_catalog_loader.dart';
 import 'package:gymora/features/exercises/domain/exercise_catalog.dart';
 import 'package:gymora/features/exercises/presentation/exercise_providers.dart';
+import 'package:gymora/features/photos/data/photo_camera.dart';
+import 'package:gymora/features/photos/presentation/photo_providers.dart';
 import 'package:gymora/features/routines/data/routine_plan_loader.dart';
 import 'package:gymora/features/routines/domain/routine_plan.dart';
 import 'package:gymora/features/routines/presentation/routine_providers.dart';
 
 import 'fake_auth_repository.dart';
+import 'fake_device.dart';
+import 'fake_photo_camera.dart';
+import 'fake_remote_files.dart';
 import 'fake_remote_tables.dart';
 import 'test_database.dart';
 
@@ -34,6 +41,9 @@ Future<void> pumpApp(
   FakeAuthRepository auth, {
   AppDatabase? database,
   FakeRemoteTables? remote,
+  Directory? storage,
+  FakePhotoCamera? camera,
+  FakeDevice? device,
 }) async {
   tester.view
     ..physicalSize = const Size(360, 640)
@@ -41,6 +51,10 @@ Future<void> pumpApp(
   addTearDown(tester.view.reset);
   final data = database ?? createTestDatabase();
   if (database == null) addTearDown(data.close);
+  final folder = storage ?? Directory.systemTemp.createTempSync('gymora');
+  if (storage == null) {
+    addTearDown(() => folder.deleteSync(recursive: true));
+  }
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -51,6 +65,13 @@ Future<void> pumpApp(
           (ref) => ref.watch(currentUserProvider) == null ? null : data,
         ),
         remoteTablesProvider.overrideWithValue(remote ?? FakeRemoteTables()),
+        remoteFilesProvider.overrideWithValue(FakeRemoteFiles()),
+        storageProvider.overrideWithValue(folder),
+        openCameraProvider.overrideWithValue(
+          camera?.call ??
+              ({required isFront}) => throw CameraFailure.unavailable,
+        ),
+        deviceProvider.overrideWithValue(device ?? FakeDevice()),
       ],
       child: const GymoraApp(),
     ),
