@@ -74,7 +74,7 @@ void main() {
 
   Future<void> openCalendar(WidgetTester tester) async {
     await open(tester);
-    await tester.tap(find.text('Calendario'));
+    await tester.tap(tabNamed('Calendario'));
     await tester.pumpAndSettle();
   }
 
@@ -261,7 +261,7 @@ void main() {
         );
         await open(tester);
         await check('today');
-        await tester.tap(find.text('Calendario'));
+        await tester.tap(tabNamed('Calendario'));
         await check('calendar');
         await tap(tester, find.text('Planear la semana'));
         await check('week');

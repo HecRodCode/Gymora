@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'core/router/app_router.dart';
 import 'core/sync/sync_providers.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/system_bars.dart';
+import 'core/theme/theme_mode_provider.dart';
 import 'features/reminders/presentation/reminder_providers.dart';
 
 /// Goes to the screen of each reminder that is touched.
@@ -29,6 +31,8 @@ class GymoraApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
+      themeMode: ref.watch(themeModeProvider),
+      builder: (context, child) => SystemBars(child: child!),
       locale: const Locale('es'),
       supportedLocales: const [Locale('es')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,

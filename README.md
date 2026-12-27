@@ -15,9 +15,10 @@ Es un proyecto personal y abierto: puedes clonarlo, usarlo con tu propia base de
 ### Hoy
 - Rutina del día, según tu semana, con sus ejercicios antes de empezar.
 - Calentamiento de unos 8 minutos, con imágenes y según los músculos del día. No hay nada que marcar.
-- Cada ejercicio se marca con un toque y sale con el peso de la última vez. También puedes marcar todo al terminar.
-- Cuando logras lo mismo dos veces seguidas, te propone subir de peso.
+- Cada ejercicio muestra en grande el peso de la última vez, con − y + para cambiarlo, y se marca con un toque. También puedes marcar todo al terminar.
+- Cuando logras lo mismo dos veces seguidas, el + se pone amarillo: es hora de subir de peso.
 - Si las series fueron distintas, se anotan una por una.
+- Modo claro u oscuro con un toque, o el mismo del teléfono.
 
 ### Calendario
 - Rutinas propias, desde cero o a partir de unas ya listas de 2, 3 o 4 días.
@@ -41,7 +42,7 @@ Es un proyecto personal y abierto: puedes clonarlo, usarlo con tu propia base de
 ### Avisos
 - Antes de ir al gym, con la rutina del día, y después si se te olvidó marcarla.
 - Cuándo pesarte, tomar las fotos del mes y planear la semana.
-- Los programa el teléfono, sin internet. No llegan si ya lo hiciste, y cada uno se apaga o cambia de hora en Hoy > Tu cuenta > Avisos.
+- Los programa el teléfono, sin internet. No llegan si ya lo hiciste, y cada uno se apaga o cambia de hora en Tu cuenta > Avisos.
 
 ## Tecnologías
 
@@ -118,12 +119,14 @@ Si `GOOGLE_WEB_CLIENT_ID` está vacío, el botón no aparece. Para activarlo:
 | Las rutinas listas | `assets/routines/plans_es.json` |
 | Los ejercicios y sus métodos | `assets/exercises`, explicado en su [README](assets/exercises/README.md) |
 | El calentamiento | `assets/exercises/warm_up_es.json` |
-| Cuándo y cuánto subir de peso | `lib/features/workouts/domain/weight_increase.dart` |
+| Cuándo subir de peso | `lib/features/workouts/domain/weight_increase.dart` |
+| Cuánto cambia el peso con − y + | `lib/features/workouts/domain/weight_steps.dart` |
 | Las figuras y los músculos marcados | `tool/exercise_illustrations` |
 | Las figuras y siluetas de las fotos | `tool/exercise_illustrations/poses.py` |
 | Las horas de los avisos | En la app: Tu cuenta > Avisos. Las iniciales están en `lib/features/reminders/domain/reminder_settings.dart` |
 | Los textos de los avisos | `lib/features/reminders/presentation/reminder_text.dart` |
 | Los colores | `lib/core/theme/app_colors.dart` |
+| El fondo de las figuras | `NEUTRAL` en `tool/exercise_illustrations/build.py`, igual a las tarjetas del modo oscuro |
 | El logo | `lib/core/widgets/app_logo.dart` y `android/app/src/main/res` |
 
 En las rutinas listas, `id` es el del ejercicio en `assets/exercises/families_es.json` y `reps` son segundos si el ejercicio se mide en tiempo. `flutter test` avisa si un ejercicio no existe.

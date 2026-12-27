@@ -34,7 +34,7 @@ void main() {
       database: database,
       remote: remote,
     );
-    await tester.tap(find.text('Calendario'));
+    await tester.tap(tabNamed('Calendario'));
     await tester.pumpAndSettle();
   }
 
@@ -281,7 +281,7 @@ void main() {
       database: newPhone,
       remote: remote,
     );
-    await tester.tap(find.text('Calendario'));
+    await tester.tap(tabNamed('Calendario'));
     await tester.pumpAndSettle();
     await tap(tester, find.text('Mis rutinas'));
     await reach(tester, find.text('Espalda y bíceps'));

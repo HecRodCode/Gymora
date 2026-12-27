@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/account/account_screen.dart';
 import '../../features/auth/presentation/auth_providers.dart';
 import '../../features/auth/presentation/sign_in_screen.dart';
 import '../../features/auth/presentation/verify_code_screen.dart';
@@ -115,23 +116,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: AppRoutes.today,
-                builder: (context, state) => const TodayScreen(),
-                routes: [
-                  GoRoute(
-                    path: AppRoutes.reminder,
-                    parentNavigatorKey: rootNavigator,
-                    builder: (context, state) => const RemindersScreen(),
-                  ),
-                  workout(),
-                  routine(action: (id) => StartWorkoutButton(routineId: id)),
-                ],
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
                 path: AppRoutes.calendar,
                 builder: (context, state) => const CalendarScreen(),
                 routes: [
@@ -206,6 +190,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: AppRoutes.today,
+                builder: (context, state) => const TodayScreen(),
+                routes: [
+                  workout(),
+                  routine(action: (id) => StartWorkoutButton(routineId: id)),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: AppRoutes.exercises,
                 builder: (context, state) => const ExercisesScreen(),
                 routes: [
@@ -213,6 +209,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: AppRoutes.exercise,
                     builder: (context, state) =>
                         ExerciseScreen(id: state.pathParameters['id']!),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.account,
+                builder: (context, state) => const AccountScreen(),
+                routes: [
+                  GoRoute(
+                    path: AppRoutes.reminder,
+                    parentNavigatorKey: rootNavigator,
+                    builder: (context, state) => const RemindersScreen(),
                   ),
                 ],
               ),

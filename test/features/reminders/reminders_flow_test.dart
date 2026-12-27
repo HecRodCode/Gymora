@@ -123,7 +123,7 @@ void main() {
     await prepare(tester, planned: []);
     await open(tester);
     expect(find.text(_question), findsNothing, reason: 'nothing is planned');
-    await tap(tester, find.text('Calendario'));
+    await tap(tester, tabNamed('Calendario'));
     await tap(tester, find.text('Planear la semana'));
     await tap(tester, find.text('Guardar semana'));
     expect(find.text(_question), findsOneWidget);
@@ -144,7 +144,7 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
     await tester.pumpAndSettle();
 
-    await tap(tester, find.byTooltip('Tu cuenta'));
+    await tap(tester, tabNamed('Tu cuenta'));
     await tap(tester, find.text('Avisos'));
     await tap(tester, find.text('Dar permiso'));
     expect(notifications.openedSettings, isTrue);
@@ -187,7 +187,7 @@ void main() {
   testWidgets('each one can be turned off and moved', (tester) async {
     await prepare(tester);
     await open(tester, settings: _on);
-    await tap(tester, find.byTooltip('Tu cuenta'));
+    await tap(tester, tabNamed('Tu cuenta'));
     await tap(tester, find.text('Avisos'));
     expect(find.text('A las 6:00, los días que planeaste.'), findsOneWidget);
 
@@ -267,8 +267,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(TextField), findsNothing);
     }
-    await tap(tester, find.text('Hoy'));
-    await tap(tester, find.text('Progreso'));
+    await tap(tester, tabNamed('Hoy'));
+    await tap(tester, tabNamed('Progreso'));
     expect(find.byType(TextField), findsNothing);
   });
 
@@ -281,8 +281,8 @@ void main() {
           ..textScaleFactorTestValue = 2;
         addTearDown(tester.platformDispatcher.clearAllTestValues);
         final semantics = tester.ensureSemantics();
-        Future<void> check(String screen, {double height = 3000}) async {
-          tester.view.physicalSize = Size(360, height);
+        Future<void> check(String screen) async {
+          tester.view.physicalSize = const Size(360, 3000);
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull, reason: screen);
           await expectLater(tester, meetsGuideline(textContrastGuideline));
@@ -296,8 +296,8 @@ void main() {
         await check('question');
         await tap(tester, find.text('Sí, avísame'));
         await tester.pump(const Duration(seconds: 10));
-        await tap(tester, find.byTooltip('Tu cuenta'));
-        await check('account', height: 640);
+        await tap(tester, tabNamed('Tu cuenta'));
+        await check('account');
         await tap(tester, find.text('Avisos'));
         await check('reminders');
         semantics.dispose();

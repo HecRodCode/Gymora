@@ -159,7 +159,7 @@ class _PhonePainter extends CustomPainter {
     Offset at(double x, double y) => Offset(x * size.width, y * size.height);
     final unit = size.height / 100;
     final line = Paint()
-      ..color = AppColors.plumBright
+      ..color = AppColors.darkMuted
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeWidth = unit;

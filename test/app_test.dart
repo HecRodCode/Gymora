@@ -9,10 +9,8 @@ const _tabs = {
   'Calendario': 'Rutinas listas',
   'Progreso': 'Tu peso',
   'Ejercicios': 'Aperturas de pecho',
+  'Tu cuenta': 'Colores',
 };
-
-Finder _destination(String label) =>
-    find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
 
 Future<void> _pumpSignedIn(WidgetTester tester) =>
     pumpApp(tester, FakeAuthRepository(currentUser: testUser));
@@ -34,10 +32,27 @@ void main() {
     await _pumpSignedIn(tester);
 
     for (final MapEntry(key: label, value: content) in _tabs.entries) {
-      await tester.tap(_destination(label));
+      await tester.tap(tabNamed(label));
       await tester.pumpAndSettle();
       expect(find.text(content), findsOneWidget, reason: label);
     }
+  });
+
+  testWidgets('screen readers say the name of each tab', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pumpSignedIn(tester);
+
+    for (final label in _tabs.keys) {
+      expect(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.bySemanticsLabel(RegExp('^$label')),
+        ),
+        findsWidgets,
+        reason: label,
+      );
+    }
+    semantics.dispose();
   });
 
   testWidgets('the navigation bar floats with buttons and with gestures', (
@@ -51,7 +66,7 @@ void main() {
       await tester.pumpAndSettle();
       final bar = tester.getRect(find.byType(NavigationBar));
       expect(640 - bar.bottom, space, reason: 'system area of $system');
-      expect(bar.height, 72, reason: 'system area of $system');
+      expect(bar.height, 60, reason: 'system area of $system');
     }
   });
 
@@ -67,7 +82,7 @@ void main() {
         await _pumpSignedIn(tester);
 
         for (final label in _tabs.keys) {
-          await tester.tap(_destination(label));
+          await tester.tap(tabNamed(label));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull, reason: label);
           await expectLater(tester, meetsGuideline(textContrastGuideline));
