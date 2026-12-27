@@ -9,14 +9,20 @@ class TabPage extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.action,
+    this.margin = headerMargin,
     required this.children,
   });
+
+  static const headerMargin = 20.0;
 
   final String title;
   final String? subtitle;
 
   /// Shown next to the title.
   final Widget? action;
+
+  /// Space at both sides of the children.
+  final double margin;
   final List<Widget> children;
 
   @override
@@ -24,11 +30,18 @@ class TabPage extends StatelessWidget {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: EdgeInsets.fromLTRB(20, 24, 20, AppShell.endSpaceOf(context)),
+        padding: EdgeInsets.only(top: 24, bottom: AppShell.endSpaceOf(context)),
         children: [
-          TabHeader(title: title, subtitle: subtitle, action: action),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: headerMargin),
+            child: TabHeader(title: title, subtitle: subtitle, action: action),
+          ),
           const SizedBox(height: 24),
-          ...children,
+          for (final child in children)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: margin),
+              child: child,
+            ),
         ],
       ),
     );
