@@ -1,0 +1,44 @@
+import 'package:drift/drift.dart';
+
+/// Columns that the tables shared with Supabase have in common. The other
+/// columns match the ones in `supabase/migrations`.
+mixin SyncedTable on Table {
+  /// Created on the phone, so that rows can be saved offline.
+  TextColumn get id => text()();
+
+  /// Rows are kept after deleting them so that every device finds out.
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  /// Microseconds of the last change that is not uploaded yet, null when there
+  /// is none. Only exists on the phone.
+  IntColumn get changedAt => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('RoutineRow')
+class Routines extends Table with SyncedTable {
+  TextColumn get name => text()();
+  IntColumn get position => integer()();
+}
+
+@DataClassName('RoutineExerciseRow')
+class RoutineExercises extends Table with SyncedTable {
+  TextColumn get routineId => text()();
+  TextColumn get exerciseId => text()();
+  IntColumn get position => integer()();
+  IntColumn get targetSets => integer()();
+  IntColumn get targetReps => integer()();
+}
+
+/// How far each table has been downloaded.
+class SyncCursors extends Table {
+  TextColumn get table_ => text().named('table_name')();
+
+  /// Newest `updated_at` received, as the server wrote it.
+  TextColumn get updatedAt => text()();
+
+  @override
+  Set<Column> get primaryKey => {table_};
+}

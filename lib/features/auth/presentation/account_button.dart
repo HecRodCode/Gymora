@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/sync/sync_providers.dart';
 import 'auth_providers.dart';
 
 /// Opens a sheet with the signed-in account and the sign-out action.
@@ -29,6 +30,9 @@ class _AccountSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final email = ref.watch(currentUserProvider)?.email ?? '';
+    final muted = theme.textTheme.bodyLarge?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
 
     return SafeArea(
       child: Padding(
@@ -39,12 +43,9 @@ class _AccountSheet extends ConsumerWidget {
           children: [
             Text('Tu cuenta', style: theme.textTheme.headlineSmall),
             const SizedBox(height: 4),
-            Text(
-              email,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
+            Text(email, style: muted),
+            const SizedBox(height: 16),
+            Text(ref.watch(syncProvider).message, style: muted),
             const SizedBox(height: 24),
             OutlinedButton(
               onPressed: () {
