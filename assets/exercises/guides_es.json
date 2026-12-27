@@ -1,0 +1,444 @@
+{
+  "Barbell_Bench_Press_-_Medium_Grip": {
+    "name": "Press de banca con barra",
+    "illustrations": 2,
+    "steps": [
+      "Acuéstate con los ojos justo debajo de la barra y los pies firmes en el suelo.",
+      "Junta los omóplatos, llévalos hacia abajo y toma la barra un poco más abierta que los hombros.",
+      "Saca la barra del soporte y déjala sobre el pecho con los brazos extendidos.",
+      "Baja en unos 2 segundos hasta tocar la parte media del pecho, con los codos en diagonal al cuerpo.",
+      "Empuja hasta extender los brazos sin despegar la espalda alta del banco."
+    ],
+    "mistakes": [
+      "Abrir los codos en cruz: carga de más los hombros.",
+      "Rebotar la barra en el pecho para subirla.",
+      "Despegar los glúteos del banco al empujar.",
+      "Entrenar pesado sin topes de seguridad ni alguien que te ayude."
+    ]
+  },
+  "Incline_Dumbbell_Press": {
+    "name": "Press inclinado con mancuernas",
+    "illustrations": 2,
+    "steps": [
+      "Inclina el banco unos 30° y siéntate con las mancuernas apoyadas en los muslos.",
+      "Acuéstate mientras las subes a los lados del pecho, con las palmas hacia adelante.",
+      "Junta los omóplatos y apoya bien los pies.",
+      "Empuja hacia arriba hasta extender los brazos, acercando las mancuernas sin chocarlas.",
+      "Baja despacio hasta sentir que el pecho se estira."
+    ],
+    "mistakes": [
+      "Inclinar demasiado el banco: el trabajo pasa a los hombros.",
+      "Bajar rápido y sin control.",
+      "Arquear mucho la espalda baja para empujar.",
+      "Doblar las muñecas hacia atrás."
+    ]
+  },
+  "Butterfly": {
+    "name": "Aperturas en máquina",
+    "illustrations": 2,
+    "steps": [
+      "Ajusta el asiento para que las manos queden a la altura del pecho.",
+      "Apoya toda la espalda en el respaldo y toma los agarres con los codos un poco flexionados.",
+      "Junta los brazos al frente apretando el pecho.",
+      "Mantén un segundo la posición.",
+      "Regresa despacio hasta sentir un estiramiento cómodo."
+    ],
+    "mistakes": [
+      "Usar tanto peso que los hombros se van hacia adelante.",
+      "Despegar la espalda del respaldo.",
+      "Dejar que el peso regrese de golpe.",
+      "Abrir los brazos más allá de lo cómodo para el hombro."
+    ]
+  },
+  "Dips_-_Triceps_Version": {
+    "name": "Fondos en paralelas o asistidos",
+    "illustrations": 2,
+    "steps": [
+      "En la máquina asistida, elige la ayuda y apoya las rodillas en la plataforma. Más peso en la máquina significa más ayuda.",
+      "Toma las barras y sube hasta tener los brazos extendidos, con los hombros lejos de las orejas.",
+      "Baja despacio con el torso casi recto y los codos apuntando hacia atrás.",
+      "Detente cuando los brazos queden más o menos paralelos al suelo.",
+      "Empuja las barras hasta extender los brazos."
+    ],
+    "mistakes": [
+      "Bajar demasiado y forzar los hombros.",
+      "Encoger los hombros hacia las orejas.",
+      "Abrir los codos hacia los lados.",
+      "Quitar ayuda antes de controlar todo el recorrido."
+    ]
+  },
+  "Triceps_Pushdown": {
+    "name": "Extensión de tríceps en polea",
+    "illustrations": 2,
+    "steps": [
+      "Pon la polea arriba y toma la barra con las palmas hacia abajo.",
+      "Pega los codos al cuerpo e inclina un poco el torso hacia adelante.",
+      "Empuja hacia abajo hasta extender los brazos.",
+      "Aprieta el tríceps un segundo.",
+      "Sube despacio hasta que los antebrazos pasen un poco de la horizontal."
+    ],
+    "mistakes": [
+      "Separar los codos del cuerpo o moverlos hacia adelante.",
+      "Empujar con el peso del cuerpo.",
+      "Doblar las muñecas.",
+      "Subir rápido y perder la tensión."
+    ]
+  },
+  "Cable_Rope_Overhead_Triceps_Extension": {
+    "name": "Extensión de tríceps sobre la cabeza en polea",
+    "illustrations": 2,
+    "steps": [
+      "Pon la cuerda en la polea, tómala con las dos manos y da la espalda a la máquina.",
+      "Lleva las manos detrás de la cabeza con los codos apuntando hacia adelante o hacia arriba.",
+      "Adelanta un pie y aprieta el abdomen para no arquearte.",
+      "Extiende los brazos sin mover los codos.",
+      "Regresa despacio hasta sentir que el tríceps se estira."
+    ],
+    "mistakes": [
+      "Abrir los codos hacia los lados.",
+      "Arquear la espalda baja.",
+      "Mover los hombros en lugar de solo los codos.",
+      "Acortar el recorrido por usar demasiado peso."
+    ]
+  },
+  "Standing_Dumbbell_Triceps_Extension": {
+    "name": "Extensión de tríceps sobre la cabeza con mancuerna",
+    "illustrations": 2,
+    "steps": [
+      "De pie, toma una mancuerna con las dos manos por la parte interna de un disco.",
+      "Llévala sobre la cabeza con los brazos extendidos y el abdomen firme.",
+      "Baja la mancuerna detrás de la cabeza doblando solo los codos.",
+      "Detente cuando sientas que el tríceps se estira.",
+      "Extiende los brazos para volver arriba."
+    ],
+    "mistakes": [
+      "Abrir mucho los codos.",
+      "Arquear la espalda baja al subir.",
+      "Bajar rápido y sin control cerca de la cabeza.",
+      "No revisar que los discos de la mancuerna estén bien ajustados."
+    ]
+  },
+  "Barbell_Squat": {
+    "name": "Sentadilla con barra",
+    "illustrations": 2,
+    "steps": [
+      "Pon la barra a la altura del pecho y los topes de seguridad un poco por debajo de tu punto más bajo.",
+      "Apoya la barra sobre los trapecios, no sobre el cuello, y sácala del soporte con dos pasos atrás.",
+      "Separa los pies al ancho de los hombros, con las puntas un poco hacia afuera.",
+      "Toma aire, aprieta el abdomen y baja llevando la cadera atrás y las rodillas en la dirección de los pies.",
+      "Baja hasta donde mantengas la espalda firme, idealmente con los muslos paralelos al suelo, y sube empujando con todo el pie."
+    ],
+    "mistakes": [
+      "Dejar que las rodillas se junten al subir.",
+      "Levantar los talones del suelo.",
+      "Redondear la espalda baja en la parte de abajo.",
+      "Subir de peso antes de dominar el movimiento."
+    ]
+  },
+  "Leg_Press": {
+    "name": "Prensa de piernas",
+    "illustrations": 2,
+    "steps": [
+      "Siéntate con la espalda y la cadera bien pegadas al respaldo.",
+      "Pon los pies al ancho de los hombros, en el centro de la plataforma.",
+      "Empuja un poco y quita los seguros.",
+      "Baja despacio hasta que las rodillas queden a unos 90°, sin despegar la cadera.",
+      "Empuja con todo el pie sin bloquear las rodillas. Al terminar, vuelve a poner los seguros."
+    ],
+    "mistakes": [
+      "Bajar tanto que la cadera se despega del asiento.",
+      "Bloquear las rodillas de golpe arriba.",
+      "Dejar que las rodillas se junten.",
+      "Cargar mucho peso y hacer medio recorrido."
+    ]
+  },
+  "Leg_Extensions": {
+    "name": "Extensión de cuádriceps",
+    "illustrations": 2,
+    "steps": [
+      "Ajusta el respaldo para que las rodillas coincidan con el eje de la máquina.",
+      "Pon el rodillo justo encima de los tobillos y toma los agarres.",
+      "Extiende las piernas hasta que queden casi rectas.",
+      "Aprieta el cuádriceps un segundo.",
+      "Baja despacio, sin que el peso descanse entre repeticiones."
+    ],
+    "mistakes": [
+      "Subir con impulso o a tirones.",
+      "Despegar la cadera del asiento.",
+      "Dejar caer el peso al bajar.",
+      "Tener las rodillas mal alineadas con la máquina."
+    ]
+  },
+  "Lying_Leg_Curls": {
+    "name": "Curl femoral acostado",
+    "illustrations": 2,
+    "steps": [
+      "Acuéstate boca abajo con las rodillas justo fuera del borde del banco.",
+      "Ajusta el rodillo un poco por encima de los talones.",
+      "Pega la cadera al banco y toma los agarres.",
+      "Dobla las rodillas llevando los talones hacia los glúteos.",
+      "Baja despacio hasta casi extender las piernas."
+    ],
+    "mistakes": [
+      "Levantar la cadera para ayudarte.",
+      "Bajar el peso de golpe.",
+      "Hacer solo la mitad del recorrido.",
+      "Usar impulso en lugar de fuerza."
+    ]
+  },
+  "Seated_Leg_Curl": {
+    "name": "Curl femoral sentado",
+    "illustrations": 2,
+    "steps": [
+      "Ajusta el respaldo para que las rodillas coincidan con el eje de la máquina.",
+      "Apoya la parte baja de las piernas sobre el rodillo y asegura el soporte sobre los muslos.",
+      "Pega la espalda al respaldo y toma los agarres.",
+      "Dobla las rodillas llevando los talones hacia abajo y atrás.",
+      "Regresa despacio hasta casi extender las piernas."
+    ],
+    "mistakes": [
+      "Dejar flojo el soporte de los muslos.",
+      "Despegar la espalda del respaldo.",
+      "Regresar rápido y perder la tensión.",
+      "Hacer recorridos cortos por usar demasiado peso."
+    ]
+  },
+  "Standing_Calf_Raises": {
+    "name": "Pantorrilla de pie en máquina",
+    "illustrations": 2,
+    "steps": [
+      "Pon los hombros bajo las almohadillas y la punta de los pies en el borde de la plataforma.",
+      "Mantén el cuerpo recto y las rodillas casi extendidas.",
+      "Baja los talones hasta sentir que la pantorrilla se estira.",
+      "Sube lo más alto que puedas sobre la punta de los pies.",
+      "Mantén un segundo arriba y baja despacio."
+    ],
+    "mistakes": [
+      "Rebotar abajo en lugar de controlar.",
+      "Hacer recorridos cortos.",
+      "Doblar las rodillas para ayudarte.",
+      "Cargar el peso hacia el borde externo del pie."
+    ]
+  },
+  "Plank": {
+    "name": "Plancha",
+    "illustrations": 1,
+    "tracksTime": true,
+    "steps": [
+      "Apoya los antebrazos en el suelo con los codos debajo de los hombros.",
+      "Estira las piernas y apóyate en la punta de los pies.",
+      "Aprieta el abdomen y los glúteos para formar una línea recta de la cabeza a los talones.",
+      "Mira al suelo y respira normal durante todo el tiempo."
+    ],
+    "mistakes": [
+      "Dejar caer la cadera y arquear la espalda baja.",
+      "Subir demasiado la cadera.",
+      "Aguantar la respiración.",
+      "Seguir contando el tiempo cuando ya perdiste la postura."
+    ]
+  },
+  "Wide-Grip_Lat_Pulldown": {
+    "name": "Jalón al pecho",
+    "illustrations": 2,
+    "steps": [
+      "Ajusta el soporte para que los muslos queden firmes.",
+      "Toma la barra más abierta que los hombros, con las palmas hacia adelante.",
+      "Saca el pecho e inclina el torso un poco hacia atrás.",
+      "Baja los hombros y lleva la barra a la parte alta del pecho, con los codos hacia el suelo.",
+      "Sube despacio hasta extender los brazos."
+    ],
+    "mistakes": [
+      "Balancear el torso para bajar la barra.",
+      "Llevar la barra detrás de la nuca.",
+      "Jalar solo con los brazos, sin bajar los hombros.",
+      "Soltar el peso de golpe al subir."
+    ]
+  },
+  "Seated_Cable_Rows": {
+    "name": "Remo sentado en polea",
+    "illustrations": 2,
+    "steps": [
+      "Siéntate con los pies en la plataforma y las rodillas un poco dobladas.",
+      "Toma el agarre con la espalda recta y los brazos extendidos.",
+      "Lleva el agarre al abdomen con los codos cerca del cuerpo.",
+      "Junta los omóplatos un segundo.",
+      "Extiende los brazos despacio sin redondear la espalda."
+    ],
+    "mistakes": [
+      "Balancear el torso hacia adelante y atrás.",
+      "Encoger los hombros hacia las orejas.",
+      "Redondear la espalda al regresar.",
+      "Jalar solo con los brazos."
+    ]
+  },
+  "One-Arm_Dumbbell_Row": {
+    "name": "Remo con mancuerna",
+    "illustrations": 2,
+    "perSide": true,
+    "steps": [
+      "Apoya una rodilla y la mano del mismo lado en un banco, con el otro pie en el suelo.",
+      "Mantén la espalda recta y casi paralela al suelo.",
+      "Toma la mancuerna con el brazo extendido y la palma hacia el cuerpo.",
+      "Llévala hacia la cadera con el codo cerca del cuerpo y aprieta la espalda.",
+      "Baja despacio. Termina las repeticiones y cambia de lado."
+    ],
+    "mistakes": [
+      "Girar el torso para subir la mancuerna.",
+      "Redondear la espalda.",
+      "Llevar la mancuerna hacia el hombro en lugar de la cadera.",
+      "Subirla con impulso."
+    ]
+  },
+  "Face_Pull": {
+    "name": "Face pull",
+    "illustrations": 2,
+    "steps": [
+      "Pon la polea a la altura de la cara o un poco más arriba, con la cuerda.",
+      "Toma la cuerda con las dos manos y da un paso atrás hasta sentir tensión.",
+      "Lleva la cuerda hacia la cara separando las manos, con los codos altos.",
+      "Junta los omóplatos un segundo, con las manos a los lados de la cabeza.",
+      "Extiende los brazos despacio."
+    ],
+    "mistakes": [
+      "Usar demasiado peso e inclinarte hacia atrás.",
+      "Dejar caer los codos.",
+      "Jalar hacia el pecho en lugar de la cara.",
+      "Hacerlo rápido, sin la pausa atrás."
+    ]
+  },
+  "Barbell_Curl": {
+    "name": "Curl de bíceps con barra",
+    "illustrations": 2,
+    "steps": [
+      "De pie, toma la barra al ancho de los hombros con las palmas hacia adelante.",
+      "Pega los codos al cuerpo y aprieta el abdomen.",
+      "Sube la barra doblando solo los codos.",
+      "Aprieta el bíceps un segundo arriba.",
+      "Baja en unos 2 segundos hasta extender los brazos."
+    ],
+    "mistakes": [
+      "Balancear la espalda para subir la barra.",
+      "Mover los codos hacia adelante.",
+      "Bajar rápido.",
+      "No extender los brazos abajo."
+    ]
+  },
+  "Hammer_Curls": {
+    "name": "Curl martillo",
+    "illustrations": 2,
+    "steps": [
+      "De pie, toma una mancuerna en cada mano con las palmas hacia el cuerpo.",
+      "Pega los codos a los costados.",
+      "Sube las mancuernas sin girar las muñecas.",
+      "Aprieta un segundo arriba.",
+      "Baja despacio hasta extender los brazos."
+    ],
+    "mistakes": [
+      "Balancear el cuerpo.",
+      "Girar las muñecas al subir.",
+      "Separar los codos del cuerpo.",
+      "Bajar sin control."
+    ]
+  },
+  "Romanian_Deadlift": {
+    "name": "Peso muerto rumano",
+    "illustrations": 2,
+    "steps": [
+      "De pie, sostén la barra frente a los muslos con los pies al ancho de la cadera.",
+      "Dobla un poco las rodillas y mantén casi el mismo ángulo todo el tiempo.",
+      "Lleva la cadera hacia atrás y baja la barra pegada a las piernas, con la espalda recta.",
+      "Detente cuando sientas que se estira la parte de atrás del muslo, más o menos a media pantorrilla.",
+      "Sube empujando la cadera hacia adelante y apretando los glúteos."
+    ],
+    "mistakes": [
+      "Redondear la espalda.",
+      "Convertirlo en sentadilla doblando mucho las rodillas.",
+      "Alejar la barra de las piernas.",
+      "Echarte hacia atrás al terminar arriba."
+    ]
+  },
+  "Barbell_Hip_Thrust": {
+    "name": "Hip thrust con barra",
+    "illustrations": 2,
+    "steps": [
+      "Siéntate en el suelo con la parte alta de la espalda contra un banco fijo y la barra acolchada sobre la cadera.",
+      "Apoya los pies al ancho de la cadera, con las rodillas dobladas.",
+      "Mete un poco la barbilla y aprieta el abdomen.",
+      "Sube la cadera hasta que el torso quede paralelo al suelo y las espinillas verticales.",
+      "Aprieta los glúteos un segundo y baja con control."
+    ],
+    "mistakes": [
+      "Arquear la espalda baja arriba en lugar de apretar los glúteos.",
+      "Poner los pies muy lejos o muy cerca.",
+      "Empujar con la punta de los pies.",
+      "Usar un banco que se mueve."
+    ]
+  },
+  "Split_Squat_with_Dumbbells": {
+    "name": "Sentadilla búlgara con mancuernas",
+    "illustrations": 2,
+    "perSide": true,
+    "steps": [
+      "Toma una mancuerna en cada mano y párate de espaldas a un banco.",
+      "Apoya el empeine de un pie en el banco y adelanta el otro.",
+      "Baja recto hasta que la rodilla de atrás casi toque el suelo.",
+      "Empuja con todo el pie de adelante para subir.",
+      "Termina las repeticiones y cambia de pierna."
+    ],
+    "mistakes": [
+      "Poner el pie de adelante demasiado cerca del banco.",
+      "Dejar que la rodilla de adelante se vaya hacia adentro.",
+      "Empujar con la pierna de atrás.",
+      "Empezar con mucho peso antes de tener equilibrio."
+    ]
+  },
+  "Dumbbell_Shoulder_Press": {
+    "name": "Press de hombro con mancuernas",
+    "illustrations": 2,
+    "steps": [
+      "Siéntate en un banco con respaldo y apoya bien la espalda.",
+      "Sube las mancuernas a la altura de los hombros, con las palmas hacia adelante.",
+      "Aprieta el abdomen y empuja hacia arriba hasta casi extender los brazos.",
+      "Baja despacio hasta que las mancuernas queden a la altura de las orejas o los hombros."
+    ],
+    "mistakes": [
+      "Arquear la espalda baja para empujar.",
+      "Chocar las mancuernas arriba.",
+      "Bajar muy poco.",
+      "Encoger los hombros hacia las orejas."
+    ]
+  },
+  "Side_Lateral_Raise": {
+    "name": "Elevaciones laterales",
+    "illustrations": 2,
+    "steps": [
+      "De pie, sostén una mancuerna a cada lado con los codos un poco doblados.",
+      "Sube los brazos hacia los lados hasta la altura de los hombros.",
+      "Mantén un segundo arriba.",
+      "Baja despacio, sin dejar caer las mancuernas."
+    ],
+    "mistakes": [
+      "Usar demasiado peso y balancear el cuerpo.",
+      "Subir los hombros hacia las orejas.",
+      "Subir los brazos por encima de los hombros.",
+      "Bajar rápido."
+    ]
+  },
+  "Seated_Calf_Raise": {
+    "name": "Pantorrilla sentado en máquina",
+    "illustrations": 2,
+    "steps": [
+      "Siéntate con la punta de los pies en la plataforma y la almohadilla sobre los muslos, cerca de las rodillas.",
+      "Sube un poco los talones y quita el seguro.",
+      "Baja los talones hasta sentir que la pantorrilla se estira.",
+      "Sube lo más alto que puedas y mantén un segundo.",
+      "Repite despacio y pon el seguro al terminar."
+    ],
+    "mistakes": [
+      "Rebotar abajo.",
+      "Hacer recorridos cortos.",
+      "Empujar la almohadilla con las manos.",
+      "Subir y bajar demasiado rápido."
+    ]
+  }
+}
