@@ -5,7 +5,7 @@ import 'support/fake_auth_repository.dart';
 import 'support/pump_app.dart';
 
 const _tabs = {
-  'Hoy': 'Sin rutina para hoy',
+  'Hoy': 'Aún no tienes rutinas',
   'Calendario': 'Mis rutinas',
   'Progreso': 'Todavía no hay datos',
   'Ejercicios': 'Aperturas de pecho',

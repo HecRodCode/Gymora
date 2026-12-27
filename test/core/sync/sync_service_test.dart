@@ -3,6 +3,8 @@ import 'package:gymora/core/database/app_database.dart';
 import 'package:gymora/core/sync/sync_service.dart';
 import 'package:gymora/features/routines/data/routine_repository.dart';
 import 'package:gymora/features/routines/domain/routine.dart';
+import 'package:gymora/features/workouts/data/workout_repository.dart';
+import 'package:gymora/features/workouts/domain/workout.dart';
 
 import '../../support/fake_remote_tables.dart';
 import '../../support/test_database.dart';
@@ -12,11 +14,13 @@ class _Phone {
     addTearDown(database.close);
     sync = SyncService(database, remote);
     routines = RoutineRepository(database);
+    workouts = WorkoutRepository(database);
   }
 
   final AppDatabase database;
   late final SyncService sync;
   late final RoutineRepository routines;
+  late final WorkoutRepository workouts;
 
   Future<List<Routine>> saved() => routines.watchAll().first;
 }
@@ -75,6 +79,27 @@ void main() {
     await phone.sync.run();
     await otherPhone.sync.run();
     expect(await otherPhone.saved(), isEmpty);
+  });
+
+  test('brings workouts to another phone', () async {
+    const set = WorkoutSet(
+      exerciseId: 'Face_Pull',
+      number: 1,
+      reps: 15,
+      weightKg: 12.5,
+    );
+    final id = await phone.workouts.start(routineId: routine.id);
+    await phone.workouts.saveSet(id, set);
+    await phone.workouts.finish(id);
+    await phone.sync.run();
+    await otherPhone.sync.run();
+
+    final here = (await phone.workouts.watch(id).first)!;
+    final there = (await otherPhone.workouts.watch(id).first)!;
+    expect(there.sets, [set]);
+    expect(there.day, here.day);
+    expect(there.startedAt, here.startedAt);
+    expect(there.finishedAt, here.finishedAt);
   });
 
   test('keeps changes made offline until there is a connection', () async {
