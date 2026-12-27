@@ -8,7 +8,7 @@ const _tabs = {
   'Hoy': 'Sin rutina para hoy',
   'Calendario': 'Semana sin planear',
   'Progreso': 'Todavía no hay datos',
-  'Ejercicios': 'Catálogo vacío',
+  'Ejercicios': 'Con guía en español',
 };
 
 Finder _destination(String label) =>
