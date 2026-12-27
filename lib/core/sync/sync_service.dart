@@ -1,12 +1,13 @@
 import 'package:drift/drift.dart';
 
 import '../database/app_database.dart';
+import 'photo_sync.dart';
 import 'remote_tables.dart';
 
 /// Uploads what changed on the phone and downloads what changed elsewhere. When
 /// both changed the same row, the last one to be uploaded wins.
 class SyncService {
-  SyncService(this._database, this._remote);
+  SyncService(this._database, this._remote, this._photos);
 
   /// Rows saved at the same time can become visible a bit later than their
   /// `updated_at` says, so the last minute is always downloaded again.
@@ -15,14 +16,21 @@ class SyncService {
 
   final AppDatabase _database;
   final RemoteTables _remote;
+  final PhotoSync _photos;
 
   Future<void> run() async {
-    for (final table in _database.syncedTables) {
+    final photos = _database.progressPhotos;
+    final others = _database.syncedTables.where((table) => table != photos);
+    for (final table in others) {
       await _upload(table);
     }
-    for (final table in _database.syncedTables) {
+    for (final table in others) {
       await _download(table);
     }
+    // At the end, because with a weak signal the pictures may not get through.
+    // One by one, so that the ones that did are not sent again.
+    await _upload(photos, atOnce: 1, before: _photos.upload);
+    await _download(photos, before: _photos.download);
   }
 
   Future<bool> hasPendingChanges() async {
@@ -38,19 +46,25 @@ class SyncService {
     return false;
   }
 
-  Future<void> _upload(TableInfo table) async {
+  Future<void> _upload(
+    TableInfo table, {
+    int atOnce = RemoteTables.pageSize,
+    Future<void> Function(List<Json> rows)? before,
+  }) async {
     final name = table.actualTableName;
     while (true) {
       final rows = await _database
           .customSelect(
             'SELECT * FROM $name WHERE $_localOnly IS NOT NULL '
-            'ORDER BY $_localOnly LIMIT ${RemoteTables.pageSize}',
+            'ORDER BY $_localOnly LIMIT $atOnce',
           )
           .get();
       if (rows.isEmpty) return;
-      await _remote.upload(name, [
+      final changed = [
         for (final row in rows) {...row.data}..remove(_localOnly),
-      ]);
+      ];
+      await before?.call(changed);
+      await _remote.upload(name, changed);
       await _database.transaction(() async {
         for (final row in rows) {
           // A row that changed during the upload keeps its newer mark.
@@ -67,7 +81,10 @@ class SyncService {
     }
   }
 
-  Future<void> _download(TableInfo table) async {
+  Future<void> _download(
+    TableInfo table, {
+    Future<void> Function(List<Json> rows)? before,
+  }) async {
     final name = table.actualTableName;
     final columns = [
       for (final column in table.$columns)
@@ -89,6 +106,7 @@ class SyncService {
         offset: offset,
       );
       if (rows.isEmpty) return;
+      await before?.call(rows);
       await _database.transaction(() async {
         for (final row in rows) {
           await _apply(table, columns, row);
