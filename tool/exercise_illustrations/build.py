@@ -49,6 +49,23 @@ def load(source, frame):
     return np.asarray(Image.open(path).convert("L")).astype(float)
 
 
+def complete(frames, repair):
+    """Adds room above and copies there the weights that the source cuts off."""
+    room = repair["roomAbove"]
+    taller = [np.vstack([np.full((room, f.shape[1]), np.median(f[0])), f]) for f in frames]
+    for copy in repair["copies"]:
+        (cx, cy), (rx, ry), (x, y) = copy["center"], copy["radius"], copy["to"]
+        source, target = taller[copy["from"]], taller[copy["into"]]
+        yy, xx = np.mgrid[-ry : ry + 1, -rx : rx + 1]
+        weight = np.clip((1 - np.hypot(xx / rx, yy / ry)) * min(rx, ry) / 2, 0, 1)
+        patch = source[cy + room - ry : cy + room + ry + 1, cx - rx : cx + rx + 1]
+        area = np.s_[y + room - ry : y + room + ry + 1, x - rx : x + rx + 1]
+        # Hands and arms stay in front.
+        weight = weight * np.clip((110 - target[area]) / 30, 0, 1)
+        target[area] = target[area] * (1 - weight) + patch * weight
+    return taller
+
+
 def square_around(frames):
     """The square that holds the figure and its equipment in every frame."""
     found = np.zeros(frames[0].shape, bool)
@@ -71,7 +88,9 @@ def crop(light, square):
     result[area] = light[y0:y1, x0:x1]
     yy, xx = np.mgrid[y0:y1, x0:x1]
     edge = np.minimum(np.minimum(xx - x0, x1 - 1 - xx), np.minimum(yy - y0, y1 - 1 - yy))
-    fade[area] = np.clip(edge / (side * 0.05), 0, 1)
+    # Equipment keeps its shape almost up to the border, the floor fades sooner.
+    solid = np.clip((ndimage.gaussian_filter(light, 1)[y0:y1, x0:x1] - 34) / 10, 0, 1)
+    fade[area] = np.clip(edge / (side * (0.05 - 0.035 * solid)), 0, 1)
     result = 10 + (result - 10) * fade
     return np.asarray(Image.fromarray(result.astype("float32")).resize((SIZE, SIZE), Image.LANCZOS)).astype(float)
 
@@ -111,9 +130,14 @@ def render(light, areas):
 def build(item):
     exercise, entry = item
     frames = [load(entry["source"], frame) for frame in entry["frames"]]
+    if "repair" in entry:
+        frames = complete(frames, entry["repair"])
     square = square_around(frames)
     for index, (light, areas) in enumerate(zip(frames, entry["frames"].values())):
-        render(crop(light, square), areas).save(OUTPUT / f"{exercise}.{index}.webp", quality=84, method=6)
+        light = crop(light, square)
+        # Some floors are lit and would show where the source ends.
+        light = 10 + (light - 10) * (1 - mask(entry.get("hide", [])))
+        render(light, areas).save(OUTPUT / f"{exercise}.{index}.webp", quality=84, method=6)
 
 
 def main():
