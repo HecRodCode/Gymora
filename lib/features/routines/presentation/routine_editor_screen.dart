@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/router/app_routes.dart';
+import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../exercises/presentation/exercise_providers.dart';
 import '../domain/routine.dart';
@@ -50,10 +51,6 @@ class _Editor extends ConsumerStatefulWidget {
 }
 
 class _EditorState extends ConsumerState<_Editor> {
-  static const _defaultSets = 3;
-  static const _defaultReps = 10;
-  static const _defaultSeconds = 30;
-
   /// As it was when the screen opened, even if a sync changes it later.
   late final _original = widget.routine;
   late final _name = TextEditingController(text: _original?.name);
@@ -75,8 +72,10 @@ class _EditorState extends ConsumerState<_Editor> {
     if (exercise == null || !mounted) return;
     final added = RoutineExercise(
       exerciseId: exercise.id,
-      sets: _defaultSets,
-      reps: exercise.tracksTime ? _defaultSeconds : _defaultReps,
+      sets: RoutineExercise.defaultSets,
+      reps: exercise.tracksTime
+          ? RoutineExercise.defaultSeconds
+          : RoutineExercise.defaultReps,
     );
     setState(() => _exercises.add(added));
     await _edit(added);
@@ -114,7 +113,8 @@ class _EditorState extends ConsumerState<_Editor> {
   }
 
   Future<void> _delete() async {
-    final confirmed = await _confirm(
+    final confirmed = await confirm(
+      context,
       title: '¿Eliminar esta rutina?',
       message: 'Los ejercicios siguen en el catálogo.',
       action: 'Eliminar',
@@ -127,39 +127,14 @@ class _EditorState extends ConsumerState<_Editor> {
   }
 
   Future<void> _confirmDiscard() async {
-    final confirmed = await _confirm(
+    final confirmed = await confirm(
+      context,
       title: '¿Salir sin guardar?',
       message: 'Se pierden los cambios que hiciste.',
       action: 'Salir',
       cancel: 'Seguir editando',
     );
     if (confirmed && mounted) context.pop();
-  }
-
-  Future<bool> _confirm({
-    required String title,
-    required String message,
-    required String action,
-    required String cancel,
-  }) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: Text(message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(action),
-          ),
-        ],
-      ),
-    );
-    return confirmed ?? false;
   }
 
   @override

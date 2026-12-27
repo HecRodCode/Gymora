@@ -5,11 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/sync/sync_providers.dart';
 import '../../../core/widgets/empty_state.dart';
-import '../../exercises/presentation/exercise_illustration.dart';
-import '../../exercises/presentation/exercise_providers.dart';
-import '../domain/routine.dart';
+import 'routine_card.dart';
 import 'routine_providers.dart';
-import 'routine_text.dart';
 
 /// The user's routines, or a way to get the first ones.
 class RoutinesSection extends ConsumerWidget {
@@ -35,7 +32,10 @@ class RoutinesSection extends ConsumerWidget {
         ...switch (routines) {
           AsyncValue(value: final routines?) when routines.isNotEmpty => [
             for (final routine in routines) ...[
-              _RoutineCard(routine),
+              RoutineCard(
+                routine,
+                onTap: () => context.go(AppRoutes.routineFor(routine.id)),
+              ),
               const SizedBox(height: 12),
             ],
             const _CreateButton(),
@@ -99,75 +99,4 @@ class _FirstRoutines extends StatelessWidget {
       const _CreateButton(),
     ],
   );
-}
-
-class _RoutineCard extends ConsumerWidget {
-  const _RoutineCard(this.routine);
-
-  static const _thumbnail = 40.0;
-  static const _maxThumbnails = 6;
-
-  final Routine routine;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final catalog = ref.watch(exerciseCatalogProvider).value;
-    final pictures = [
-      for (final RoutineExercise(:exerciseId) in routine.exercises)
-        ?catalog
-            ?.familyOf(exerciseId)
-            ?.methodFor(exerciseId)
-            .exercise
-            .illustrations
-            .lastOrNull,
-    ];
-
-    return Material(
-      color: theme.colorScheme.surfaceContainer,
-      borderRadius: BorderRadius.circular(16),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => context.go(AppRoutes.routineFor(routine.id)),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                routine.name,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                routineSummary(routine),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              if (pictures.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    for (final path in pictures.take(_maxThumbnails))
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: ExerciseIllustration(
-                          path: path,
-                          size: _thumbnail,
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

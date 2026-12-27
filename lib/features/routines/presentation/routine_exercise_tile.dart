@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../exercises/presentation/exercise_illustration.dart';
 import '../../exercises/presentation/exercise_providers.dart';
+import '../../exercises/presentation/exercise_thumbnail.dart';
 import '../domain/routine.dart';
 import 'routine_text.dart';
 
@@ -14,8 +14,6 @@ class RoutineExerciseTile extends ConsumerWidget {
     required this.onTap,
     this.trailing,
   });
-
-  static const _thumbnail = 68.0;
 
   final RoutineExercise exercise;
   final VoidCallback onTap;
@@ -36,25 +34,7 @@ class RoutineExerciseTile extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         child: Row(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: switch (method?.exercise.illustrations) {
-                [..., final last] => ExerciseIllustration(
-                  path: last,
-                  size: _thumbnail,
-                ),
-                _ => ColoredBox(
-                  color: theme.colorScheme.surfaceContainer,
-                  child: SizedBox.square(
-                    dimension: _thumbnail,
-                    child: Icon(
-                      Icons.fitness_center,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              },
-            ),
+            ExerciseThumbnail(method?.exercise),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
