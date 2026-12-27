@@ -41,6 +41,8 @@ flutter:
     - assets/exercises/guides_es.json
     - assets/exercises/illustrations/
     - assets/exercises/muscles/
+    - assets/exercises/warm_up/
+    - assets/exercises/warm_up_es.json
     - assets/poses/
     - assets/routines/plans_es.json
   fonts:
