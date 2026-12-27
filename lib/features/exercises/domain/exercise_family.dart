@@ -1,3 +1,4 @@
+import '../../../core/text_search.dart';
 import 'exercise.dart';
 import 'muscle.dart';
 
@@ -8,7 +9,7 @@ class ExerciseMethod {
   final String label;
   final Exercise exercise;
 
-  late final String _searchText = _normalize(
+  late final String _searchText = searchable(
     '$label ${exercise.name} ${exercise.englishName}',
   );
 }
@@ -27,11 +28,11 @@ class ExerciseFamily {
   ExerciseMethod methodFor(String exerciseId) =>
       methods.firstWhere((method) => method.exercise.id == exerciseId);
 
-  late final String _searchText = _normalize(name);
+  late final String _searchText = searchable(name);
 
   /// The first method that fits the search, or null when none does.
   ExerciseMethod? find({String query = '', MuscleGroup? group}) {
-    final words = _normalize(query).split(' ');
+    final words = searchable(query).split(' ');
     for (final method in methods) {
       final muscles = method.exercise.primaryMuscles;
       if (group != null && !muscles.any((m) => m.group == group)) continue;
@@ -45,21 +46,3 @@ class ExerciseFamily {
     return null;
   }
 }
-
-const _plain = {
-  'á': 'a',
-  'é': 'e',
-  'í': 'i',
-  'ó': 'o',
-  'ú': 'u',
-  'ü': 'u',
-  'ñ': 'n',
-  '-': ' ',
-};
-
-/// Lets "extension triceps" find "Extensión de tríceps".
-String _normalize(String text) => text
-    .toLowerCase()
-    .replaceAllMapped(RegExp('[áéíóúüñ-]'), (match) => _plain[match[0]]!)
-    .replaceAll(RegExp(r'\s+'), ' ')
-    .trim();

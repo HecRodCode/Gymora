@@ -25,6 +25,7 @@ class ExerciseIllustration extends StatelessWidget {
             : (size * MediaQuery.devicePixelRatioOf(context)).round(),
         fit: BoxFit.cover,
         excludeFromSemantics: true,
+        errorBuilder: (context, _, _) => SizedBox.square(dimension: size),
       ),
     );
   }
