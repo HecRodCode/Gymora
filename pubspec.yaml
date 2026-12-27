@@ -27,6 +27,9 @@ flutter:
   assets:
     - assets/fonts/BarlowCondensed-OFL.txt
     - assets/images/google_logo.png
+    - assets/exercises/catalog.json
+    - assets/exercises/guides_es.json
+    - assets/exercises/illustrations/
   fonts:
     - family: Barlow Condensed
       fonts:

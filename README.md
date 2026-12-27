@@ -38,6 +38,7 @@ App móvil en Flutter para organizar mi entrenamiento y ver con datos si estoy a
 | Base de datos y login | Supabase (PostgreSQL y Auth) |
 | Fotos | Supabase Storage, en un bucket privado |
 | Catálogo de ejercicios | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (dominio público, instrucciones en inglés) |
+| Ilustraciones | [Open Exercise Illustrations](https://github.com/hitmanrepo/open-exercise-illustrations) (CC0), con los colores de Gymora y el músculo marcado |
 
 Las tablas llevan RLS para que cada usuario vea solo sus datos. Las fotos tienen sus propias políticas de acceso en Storage.
 
