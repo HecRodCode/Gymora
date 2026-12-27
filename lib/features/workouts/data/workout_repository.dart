@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/day.dart';
 import '../domain/workout.dart';
 
 /// Saves the workouts on the phone. Every change is marked to be uploaded.
@@ -58,52 +59,76 @@ class WorkoutRepository {
             return sets;
           });
 
-  /// Returns the id of the new workout.
-  Future<String> start({required String? routineId}) async {
+  /// The workouts from one day to another, both included, newest first.
+  Stream<List<Workout>> watchBetween(DateTime from, DateTime to) =>
+      _watch(_sessions.performedOn.isBetweenValues(dayKey(from), dayKey(to)));
+
+  /// Returns the id of the new workout. Give a [day] to record one that was
+  /// forgotten.
+  Future<String> start({required String? routineId, DateTime? day}) async {
     final id = _uuid.v4();
-    final now = _now();
+    final start = day == null
+        ? _now()
+        : DateTime(day.year, day.month, day.day, 12);
     await _database
         .into(_sessions)
         .insert(
           WorkoutSessionsCompanion.insert(
             id: id,
             routineId: Value(routineId),
-            performedOn: now.toIso8601String().substring(0, 10),
-            startedAt: now.toUtc(),
+            performedOn: dayKey(start),
+            startedAt: start.toUtc(),
             changedAt: _changedAt,
           ),
         );
     return id;
   }
 
-  /// Adds the set, or replaces the one with the same number.
-  Future<void> saveSet(String workoutId, WorkoutSet set) => _database
-      .into(_sets)
-      .insertOnConflictUpdate(
-        WorkoutSetsCompanion.insert(
-          id: _setId(workoutId, set.exerciseId, set.number),
-          sessionId: workoutId,
-          exerciseId: set.exerciseId,
-          setNumber: set.number,
-          reps: set.reps,
-          weightKg: set.weightKg,
-          // It may have been removed before.
-          deletedAt: const Value(null),
-          changedAt: _changedAt,
-        ),
-      );
+  /// Replaces the sets of an exercise. None removes it from the workout.
+  Future<void> saveSets(
+    String workoutId,
+    String exerciseId,
+    List<WorkoutSet> sets,
+  ) => _database.transaction(() async {
+    for (final set in sets) {
+      await _database
+          .into(_sets)
+          .insertOnConflictUpdate(
+            WorkoutSetsCompanion.insert(
+              id: _setId(workoutId, exerciseId, set.number),
+              sessionId: workoutId,
+              exerciseId: exerciseId,
+              setNumber: set.number,
+              reps: set.reps,
+              weightKg: set.weightKg,
+              // It may have been removed before.
+              deletedAt: const Value(null),
+              changedAt: _changedAt,
+            ),
+          );
+    }
+    await _deleteSets(
+      (s) =>
+          s.sessionId.equals(workoutId) &
+          s.exerciseId.equals(exerciseId) &
+          s.setNumber.isNotIn([for (final set in sets) set.number]),
+    );
+  });
 
-  Future<void> removeSet(String workoutId, WorkoutSet set) => _deleteSets(
-    (s) => s.id.equals(_setId(workoutId, set.exerciseId, set.number)),
-  );
-
-  Future<void> finish(String id) =>
-      (_database.update(_sessions)..where((s) => s.id.equals(id))).write(
-        WorkoutSessionsCompanion(
-          finishedAt: Value(_now().toUtc()),
-          changedAt: _changedAt,
+  Future<void> finish(Workout workout) {
+    final now = _now();
+    return (_database.update(
+      _sessions,
+    )..where((s) => s.id.equals(workout.id))).write(
+      WorkoutSessionsCompanion(
+        // How long it took is unknown when it was recorded later.
+        finishedAt: Value(
+          (workout.isActive(now) ? now : workout.startedAt).toUtc(),
         ),
-      );
+        changedAt: _changedAt,
+      ),
+    );
+  }
 
   Future<void> delete(String id) => _database.transaction(() async {
     await (_database.update(_sessions)..where((s) => s.id.equals(id))).write(

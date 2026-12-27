@@ -29,3 +29,13 @@ final lastTimeProvider = StreamProvider.autoDispose
           ref.watch(workoutRepositoryProvider)?.watchLastTime(id) ??
           Stream.value(const {}),
     );
+
+/// Newest first. Includes both ends.
+final workoutsBetweenProvider = StreamProvider.autoDispose
+    .family<List<Workout>, ({DateTime from, DateTime to})>(
+      (ref, days) =>
+          ref
+              .watch(workoutRepositoryProvider)
+              ?.watchBetween(days.from, days.to) ??
+          Stream.value(const []),
+    );

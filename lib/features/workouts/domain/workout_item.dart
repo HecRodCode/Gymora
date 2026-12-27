@@ -17,8 +17,8 @@ class WorkoutItem {
   /// Seconds when the exercise is measured in time.
   final int targetReps;
 
-  bool isDoneIn(Workout workout) =>
-      workout.setsOf(exerciseId).length >= targetSets;
+  /// The sets of an exercise are saved together, so any means that it is done.
+  bool isDoneIn(Workout workout) => workout.setsOf(exerciseId).isNotEmpty;
 }
 
 /// What a workout includes: the exercises of its [routine], those [added] on
@@ -35,7 +35,10 @@ List<WorkoutItem> workoutItems({
     final repeated = items[exerciseId];
     items[exerciseId] = WorkoutItem(
       exerciseId: exerciseId,
-      targetSets: (repeated?.targetSets ?? 0) + sets,
+      targetSets: math.min(
+        (repeated?.targetSets ?? 0) + sets,
+        WorkoutSet.maxNumber,
+      ),
       targetReps: repeated?.targetReps ?? reps,
     );
   }
@@ -55,14 +58,11 @@ List<WorkoutItem> workoutItems({
   return items.values.toList();
 }
 
-/// Sets done and sets in total. Those over the goal count in both.
+/// Exercises done and exercises in total.
 ({int done, int total}) workoutProgress(
   List<WorkoutItem> items,
   Workout workout,
-) {
-  var total = 0;
-  for (final item in items) {
-    total += math.max(item.targetSets, workout.setsOf(item.exerciseId).length);
-  }
-  return (done: workout.sets.length, total: total);
-}
+) => (
+  done: items.where((item) => item.isDoneIn(workout)).length,
+  total: items.length,
+);
