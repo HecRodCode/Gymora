@@ -38,15 +38,34 @@ void main() {
     expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.dark);
   });
 
+  testWidgets('the button is in every tab', (tester) async {
+    await open(tester);
+    for (final tab in [
+      'Calendario',
+      'Progreso',
+      'Hoy',
+      'Ejercicios',
+      'Tu cuenta',
+    ]) {
+      await tap(tester, tabNamed(tab));
+      expect(
+        find.byTooltip('Usar modo oscuro').hitTestable(),
+        findsOneWidget,
+        reason: tab,
+      );
+    }
+  });
+
   testWidgets('follows the phone until another one is chosen', (tester) async {
     await open(tester, phone: Brightness.dark);
     expect(background(tester), AppColors.black);
 
     await tap(tester, tabNamed('Tu cuenta'));
+    await tap(tester, find.text('Automático'));
     await tap(tester, find.text('Claro'));
     expect(background(tester), AppColors.white);
 
-    await tap(tester, find.text('Como el teléfono'));
+    await tap(tester, find.text('Automático'));
     expect(background(tester), AppColors.black);
   });
 
@@ -57,11 +76,16 @@ void main() {
         tester.platformDispatcher.textScaleFactorTestValue = 2;
         final semantics = tester.ensureSemantics();
         await open(tester, phone: brightness);
-        await tap(tester, tabNamed('Tu cuenta'));
-
-        expect(tester.takeException(), isNull);
-        await expectLater(tester, meetsGuideline(textContrastGuideline));
-        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        for (final next in [tabNamed('Tu cuenta'), find.text('Tema')]) {
+          await tester.ensureVisible(next);
+          await tester.pumpAndSettle();
+          await tap(tester, next);
+          expect(tester.takeException(), isNull);
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        }
+        expect(find.text('Oscuro').hitTestable(), findsOneWidget);
         semantics.dispose();
       },
     );

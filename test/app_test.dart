@@ -9,7 +9,7 @@ const _tabs = {
   'Calendario': 'Rutinas listas',
   'Progreso': 'Tu peso',
   'Ejercicios': 'Aperturas de pecho',
-  'Tu cuenta': 'Colores',
+  'Tu cuenta': 'Ajustes',
 };
 
 Future<void> _pumpSignedIn(WidgetTester tester) =>

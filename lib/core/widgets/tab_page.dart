@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_shell.dart';
+import 'theme_button.dart';
 
 /// Shared layout for the main tabs: a large title over scrollable content.
 class TabPage extends StatelessWidget {
@@ -8,7 +9,6 @@ class TabPage extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
-    this.action,
     this.margin = headerMargin,
     required this.children,
   });
@@ -17,9 +17,6 @@ class TabPage extends StatelessWidget {
 
   final String title;
   final String? subtitle;
-
-  /// Shown next to the title.
-  final Widget? action;
 
   /// Space at both sides of the children.
   final double margin;
@@ -34,7 +31,7 @@ class TabPage extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: headerMargin),
-            child: TabHeader(title: title, subtitle: subtitle, action: action),
+            child: TabHeader(title: title, subtitle: subtitle),
           ),
           const SizedBox(height: 24),
           for (final child in children)
@@ -48,12 +45,12 @@ class TabPage extends StatelessWidget {
   }
 }
 
+/// The title of a tab, with the button to change the theme.
 class TabHeader extends StatelessWidget {
-  const TabHeader({super.key, required this.title, this.subtitle, this.action});
+  const TabHeader({super.key, required this.title, this.subtitle});
 
   final String title;
   final String? subtitle;
-  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -70,7 +67,7 @@ class TabHeader extends StatelessWidget {
                 child: Text(title, style: theme.textTheme.headlineLarge),
               ),
             ),
-            ?action,
+            const ThemeButton(),
           ],
         ),
         if (subtitle case final subtitle?) ...[
