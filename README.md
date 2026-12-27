@@ -95,20 +95,40 @@ Necesitas [Flutter](https://docs.flutter.dev/get-started/install) 3.50 o más nu
    flutter build apk --release --dart-define-from-file=env/dev.json
    ```
 
+### Firmar el APK con tu clave
+
+Sin clave propia, el APK se firma con la de pruebas de tu equipo. Si la pierdes, no podrás actualizar la app sin desinstalarla. Créala una sola vez, fuera del repo:
+
+```bash
+keytool -genkeypair -keystore ~/gymora.jks -alias gymora -keyalg RSA -keysize 4096 -validity 18250
+```
+
+Después crea `android/key.properties`, que Git ignora:
+
+```properties
+storeFile=/ruta/completa/gymora.jks
+storePassword=TU_CONTRASEÑA
+keyAlias=gymora
+keyPassword=TU_CONTRASEÑA
+```
+
+Guarda una copia de los dos archivos fuera del computador.
+
 ### Entrar con Google (opcional)
 
 Si `GOOGLE_WEB_CLIENT_ID` está vacío, el botón no aparece. Para activarlo:
 
 1. En `android/app/build.gradle.kts` cambia `applicationId` por uno tuyo.
-2. En [Google Cloud](https://console.cloud.google.com/auth/clients) crea dos clientes OAuth:
+2. En [Google Cloud](https://console.cloud.google.com/auth/clients) crea estos clientes OAuth:
    - **Web**, con la URL de callback que muestra Supabase en Authentication > Providers > Google.
-   - **Android**, con tu `applicationId` y la huella SHA-1 de tu equipo:
+   - **Android**, con tu `applicationId` y la huella SHA-1 de la clave que firma la app. Crea uno para el APK y otro si también usas `flutter run`:
 
      ```bash
+     keytool -list -v -keystore ~/gymora.jks -alias gymora
      keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android
      ```
 
-3. En ese mismo panel de Supabase pon los dos IDs, primero el web, y el secreto del cliente web.
+3. En ese mismo panel de Supabase pon todos los IDs, primero el web, y el secreto del cliente web.
 4. Pon el ID del cliente web en `env/dev.json`.
 
 ## Personalizarla
