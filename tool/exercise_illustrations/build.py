@@ -5,6 +5,10 @@ Gymora palette, crops every exercise the same way and paints the working muscle
 in yellow. To add an exercise, add it to muscles.json with the areas to paint in
 the coordinates of the 720 px result, and run the script again.
 
+It also builds a close-up of each muscle group in assets/exercises/muscles from
+groups.json: the square to cut from an exercise and, when it is not the muscle of
+that exercise, what to paint instead.
+
     python3 -m venv .venv && .venv/bin/pip install numpy pillow scipy
     .venv/bin/python tool/exercise_illustrations/build.py
 """
@@ -26,7 +30,9 @@ SOURCE = (
 HERE = Path(__file__).parent
 CACHE = HERE / ".cache"
 OUTPUT = HERE.parents[1] / "assets/exercises/illustrations"
+GROUPS = HERE.parents[1] / "assets/exercises/muscles"
 SIZE = 720
+GROUP_SIZE = 192
 
 
 def ramp(stops):
@@ -127,24 +133,47 @@ def render(light, areas):
     return Image.fromarray(color.round().clip(0, 255).astype("uint8"))
 
 
-def build(item):
-    exercise, entry = item
+def frames_of(entry):
+    """Every frame of an exercise, cut the same way, with its areas to paint."""
     frames = [load(entry["source"], frame) for frame in entry["frames"]]
     if "repair" in entry:
         frames = complete(frames, entry["repair"])
     square = square_around(frames)
-    for index, (light, areas) in enumerate(zip(frames, entry["frames"].values())):
-        light = crop(light, square)
+    return [(crop(light, square), areas) for light, areas in zip(frames, entry["frames"].values())]
+
+
+def hide(light, polygons):
+    return 10 + (light - 10) * (1 - mask(polygons))
+
+
+def build(item):
+    exercise, entry = item
+    for index, (light, areas) in enumerate(frames_of(entry)):
         # Some floors are lit and would show where the source ends.
-        light = 10 + (light - 10) * (1 - mask(entry.get("hide", [])))
+        light = hide(light, entry.get("hide", []))
         render(light, areas).save(OUTPUT / f"{exercise}.{index}.webp", quality=84, method=6)
+
+
+def build_group(item):
+    name, group, entry = item
+    light, areas = frames_of(entry)[group["frame"]]
+    if "muscle" in group or "underShorts" in group:
+        areas = group
+    left, top, side = group["square"]
+    picture = render(hide(light, group.get("hide", [])), areas)
+    picture = picture.crop((left, top, left + side, top + side))
+    picture.resize((GROUP_SIZE, GROUP_SIZE), Image.LANCZOS).save(GROUPS / f"{name}.webp", quality=88, method=6)
 
 
 def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
+    GROUPS.mkdir(parents=True, exist_ok=True)
     CACHE.mkdir(exist_ok=True)
+    exercises = json.loads((HERE / "muscles.json").read_text())
+    groups = json.loads((HERE / "groups.json").read_text())
     with ProcessPoolExecutor(4) as pool:
-        list(pool.map(build, json.loads((HERE / "muscles.json").read_text()).items()))
+        list(pool.map(build, exercises.items()))
+        list(pool.map(build_group, [(n, g, exercises[g["exercise"]]) for n, g in groups.items()]))
 
 
 if __name__ == "__main__":
