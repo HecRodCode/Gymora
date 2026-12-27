@@ -1,0 +1,39 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gymora/core/database/app_database.dart';
+import 'package:gymora/features/routines/data/routine_repository.dart';
+import 'package:gymora/features/workouts/data/workout_repository.dart';
+
+void main() {
+  test('keeps the routines of a phone with the first version', () async {
+    final database = AppDatabase(
+      NativeDatabase.memory(
+        setup: (phone) => phone.execute('''
+        CREATE TABLE routines (id TEXT NOT NULL, deleted_at TEXT NULL,
+          changed_at INTEGER NULL, name TEXT NOT NULL,
+          position INTEGER NOT NULL, PRIMARY KEY (id));
+        CREATE TABLE routine_exercises (id TEXT NOT NULL, deleted_at TEXT NULL,
+          changed_at INTEGER NULL, routine_id TEXT NOT NULL,
+          exercise_id TEXT NOT NULL, position INTEGER NOT NULL,
+          target_sets INTEGER NOT NULL, target_reps INTEGER NOT NULL,
+          PRIMARY KEY (id));
+        CREATE TABLE sync_cursors (table_name TEXT NOT NULL,
+          updated_at TEXT NOT NULL, PRIMARY KEY (table_name));
+        INSERT INTO routines VALUES ('r1', NULL, NULL, 'Pecho', 0);
+        INSERT INTO routine_exercises
+          VALUES ('e1', NULL, NULL, 'r1', 'Butterfly', 0, 3, 12);
+        PRAGMA user_version = 1;
+      '''),
+      ),
+    );
+    addTearDown(database.close);
+
+    final routine = (await RoutineRepository(database).watchAll().first).single;
+    expect(routine.name, 'Pecho');
+    expect(routine.exercises.single.exerciseId, 'Butterfly');
+
+    final workouts = WorkoutRepository(database);
+    await workouts.start(routineId: routine.id);
+    expect(await workouts.watchLatest().first, hasLength(1));
+  });
+}

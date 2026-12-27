@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/exercise_family.dart';
-import 'exercise_illustration.dart';
+import 'exercise_thumbnail.dart';
 
 class ExerciseTile extends StatelessWidget {
   const ExerciseTile({
@@ -10,8 +10,6 @@ class ExerciseTile extends StatelessWidget {
     required this.method,
     required this.onTap,
   });
-
-  static const _thumbnail = 68.0;
 
   final ExerciseFamily family;
 
@@ -32,13 +30,8 @@ class ExerciseTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         child: Row(
           children: [
-            if (exercise.illustrations case [..., final last]) ...[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: ExerciseIllustration(path: last, size: _thumbnail),
-              ),
-              const SizedBox(width: 16),
-            ],
+            ExerciseThumbnail(exercise),
+            const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

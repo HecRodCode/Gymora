@@ -32,6 +32,25 @@ class RoutineExercises extends Table with SyncedTable {
   IntColumn get targetReps => integer()();
 }
 
+@DataClassName('WorkoutSessionRow')
+class WorkoutSessions extends Table with SyncedTable {
+  TextColumn get routineId => text().nullable()();
+
+  /// Day on the phone, as `yyyy-MM-dd`.
+  TextColumn get performedOn => text()();
+  DateTimeColumn get startedAt => dateTime()();
+  DateTimeColumn get finishedAt => dateTime().nullable()();
+}
+
+@DataClassName('WorkoutSetRow')
+class WorkoutSets extends Table with SyncedTable {
+  TextColumn get sessionId => text()();
+  TextColumn get exerciseId => text()();
+  IntColumn get setNumber => integer()();
+  IntColumn get reps => integer()();
+  RealColumn get weightKg => real()();
+}
+
 /// How far each table has been downloaded.
 class SyncCursors extends Table {
   TextColumn get table_ => text().named('table_name')();

@@ -49,6 +49,11 @@ class RoutineExercise {
   static const maxSets = 20;
   static const maxReps = 100;
 
+  /// Goals of an exercise that was just added.
+  static const defaultSets = 3;
+  static const defaultReps = 10;
+  static const defaultSeconds = 30;
+
   final String id;
 
   /// The exact method in the catalog, such as the one with dumbbells.

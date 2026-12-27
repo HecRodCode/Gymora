@@ -6,6 +6,8 @@ abstract final class AppRoutes {
   static const progress = '/progress';
   static const exercises = '/exercises';
   static const exercise = ':id';
+  static const workout = 'workout/:id';
+  static const workoutExercise = 'exercises/:exerciseId';
   static const plan = 'plans';
   static const newRoutine = 'routines/new';
   static const routine = 'routines/:id';
@@ -17,6 +19,11 @@ abstract final class AppRoutes {
 
   static String exerciseFor(String id) =>
       '$exercises/${Uri.encodeComponent(id)}';
+
+  static String workoutFor(String id) => '$today/workout/$id';
+
+  static String workoutExerciseFor(String id, String exerciseId) =>
+      '${workoutFor(id)}/exercises/${Uri.encodeComponent(exerciseId)}';
 
   static const plans = '$calendar/$plan';
   static const createRoutine = '$calendar/$newRoutine';
