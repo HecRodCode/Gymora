@@ -77,14 +77,23 @@ class LocalNotifications implements PhoneNotifications {
       }
     }
     await _plugin.cancelAllPendingNotifications();
+    // Android may show the others an hour late. Only Android 12 lets the user
+    // take this permission away.
+    final isExact = await _android?.canScheduleExactNotifications() ?? false;
+    final mode = isExact
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
     for (final notification in notifications) {
       if (notification.at.isAfter(DateTime.now())) {
-        await _schedule(notification);
+        await _schedule(notification, mode);
       }
     }
   }
 
-  Future<void> _schedule(PhoneNotification notification) async {
+  Future<void> _schedule(
+    PhoneNotification notification,
+    AndroidScheduleMode mode,
+  ) async {
     final picture = notification.picture;
     final file = picture == null
         ? null
@@ -96,8 +105,7 @@ class LocalNotifications implements PhoneNotifications {
       payload: notification.location,
       // It happens once, so its instant is enough and the zone is not needed.
       scheduledDate: tz.TZDateTime.from(notification.at, tz.UTC),
-      // Some minutes late is fine, and an exact one needs another permission.
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      androidScheduleMode: mode,
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           _channelId,
