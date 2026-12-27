@@ -1,11 +1,13 @@
 # Gymora
 
-App móvil en Flutter para organizar mi entrenamiento y ver con datos si estoy avanzando.
+App móvil en Flutter para organizar tus entrenamientos y ver con datos si estás avanzando.
+
+Es un proyecto personal y abierto: puedes clonarlo, usarlo con tu propia base de datos y adaptarlo a tu gusto. Por ahora funciona en Android y en español.
 
 ## Puntos clave
 
-1. **Seguimiento del entrenamiento:** un calendario con los días que voy al gym, qué hago cada día y cómo se hace.
-2. **Progreso físico:** mi peso y mi avance mes a mes con fotos.
+1. **Seguimiento del entrenamiento:** un calendario con los días que vas al gym, qué haces cada día y cómo se hace.
+2. **Progreso físico:** tu peso y tu avance mes a mes con fotos.
 3. **Fácil de usar:** una app ordenada, con gráficas de barras para ver la información de forma visual.
 
 ## Pantallas
@@ -16,8 +18,9 @@ App móvil en Flutter para organizar mi entrenamiento y ver con datos si estoy a
 - Cada serie sale con el peso de la última vez.
 
 ### Calendario
-- Planear los días de entrenamiento (4 por semana).
-- Ver cuáles cumplí y qué hice en cada uno.
+- Rutinas propias, desde cero o a partir de un plan.
+- Planear los días de entrenamiento de la semana.
+- Ver cuáles cumpliste y qué hiciste en cada uno.
 
 ### Progreso
 - Peso corporal, anotado una o dos veces por semana, en condiciones parecidas. La gráfica muestra el promedio.
@@ -26,7 +29,8 @@ App móvil en Flutter para organizar mi entrenamiento y ver con datos si estoy a
 - Gráficas de barras: días cumplidos y peso levantado por ejercicio.
 
 ### Ejercicios
-- Imágenes en orden.
+- Imágenes en orden, con la posición del cuerpo marcada.
+- Varios métodos para cada uno: barra, mancuernas, máquina o polea.
 - Pasos para hacerlo bien y errores comunes.
 - Músculos que trabaja.
 
@@ -35,22 +39,100 @@ App móvil en Flutter para organizar mi entrenamiento y ver con datos si estoy a
 | Parte | Herramienta |
 |---|---|
 | App móvil | Flutter |
+| Datos en el teléfono | Drift (SQLite), para usarla sin conexión |
 | Base de datos y login | Supabase (PostgreSQL y Auth) |
 | Fotos | Supabase Storage, en un bucket privado |
-| Catálogo de ejercicios | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (dominio público, instrucciones en inglés) |
+| Catálogo de ejercicios | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (dominio público), con guías propias en español |
 | Ilustraciones | [Open Exercise Illustrations](https://github.com/hitmanrepo/open-exercise-illustrations) (CC0), con los colores de Gymora y el músculo marcado |
 
 Las tablas llevan RLS para que cada usuario vea solo sus datos. Las fotos tienen sus propias políticas de acceso en Storage.
 
+## Instalarla con tus datos
+
+Necesitas [Flutter](https://docs.flutter.dev/get-started/install) 3.50 o más nuevo, Node.js y una cuenta gratis de [Supabase](https://supabase.com).
+
+1. **Clona el repo** y descarga las dependencias:
+
+   ```bash
+   git clone https://github.com/HecRodCode/Gymora.git
+   cd Gymora
+   flutter pub get
+   ```
+
+2. **Crea un proyecto en Supabase** y sube las tablas. La referencia del proyecto está en su URL:
+
+   ```bash
+   npx supabase@3.8.0 login
+   npx supabase@3.8.0 link --project-ref TU_REFERENCIA
+   npx supabase@3.8.0 db push --remote
+   ```
+
+3. **Configura el correo con el código**, en Authentication > Email del panel de Supabase:
+   - Activa un SMTP propio. [Resend](https://resend.com/docs/send-with-supabase-smtp) tiene un plan gratis. Sin dominio propio solo envía al correo de tu cuenta de Resend.
+   - Pon el código en 6 dígitos, con 600 segundos de duración.
+   - En las plantillas *Confirm signup* y *Magic link* pega `supabase/templates/sign_in_code.html`.
+
+4. **Conecta la app.** Copia el ejemplo y pon la URL y la clave pública (`sb_publishable_...`) de tu proyecto:
+
+   ```bash
+   cp env/example.json env/dev.json
+   ```
+
+5. **Ábrela** en un teléfono conectado, o genera el APK:
+
+   ```bash
+   flutter run --dart-define-from-file=env/dev.json
+   flutter build apk --release --dart-define-from-file=env/dev.json
+   ```
+
+### Entrar con Google (opcional)
+
+Si `GOOGLE_WEB_CLIENT_ID` está vacío, el botón no aparece. Para activarlo:
+
+1. En `android/app/build.gradle.kts` cambia `applicationId` por uno tuyo.
+2. En [Google Cloud](https://console.cloud.google.com/auth/clients) crea dos clientes OAuth:
+   - **Web**, con la URL de callback que muestra Supabase en Authentication > Providers > Google.
+   - **Android**, con tu `applicationId` y la huella SHA-1 de tu equipo:
+
+     ```bash
+     keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android
+     ```
+
+3. En ese mismo panel de Supabase pon los dos IDs, primero el web, y el secreto del cliente web.
+4. Pon el ID del cliente web en `env/dev.json`.
+
+## Personalizarla
+
+| Qué | Dónde |
+|---|---|
+| Tus rutinas | En la app, sin tocar código: Calendario > Mis rutinas |
+| Los planes para empezar | `assets/routines/plans_es.json` |
+| Los ejercicios y sus métodos | `assets/exercises`, explicado en su [README](assets/exercises/README.md) |
+| Las figuras y el músculo marcado | `tool/exercise_illustrations` |
+| Los colores | `lib/core/theme/app_colors.dart` |
+| El logo | `lib/core/widgets/app_logo.dart` y `android/app/src/main/res` |
+
+En un plan, `id` es el del ejercicio en `assets/exercises/families_es.json` y `reps` son segundos si el ejercicio se mide en tiempo. `flutter test` avisa si un ejercicio no existe.
+
+## Desarrollo
+
+```bash
+flutter analyze
+flutter test
+dart run build_runner build   # al cambiar las tablas de lib/core/database
+npx supabase@3.8.0 start      # Supabase local, necesita Docker
+npx supabase@3.8.0 test db    # permisos de las tablas
+```
+
 ## Primera versión
 
-Está lista cuando pueda:
+Está lista cuando se pueda:
 
 - [ ] Planear la semana.
-- [ ] Ver cómo se hace cada ejercicio de mi rutina.
+- [x] Crear rutinas y ver cómo se hace cada ejercicio.
 - [ ] Registrar un entrenamiento completo.
-- [ ] Anotar mi peso.
-- [ ] Subir mis fotos del mes.
+- [ ] Anotar el peso corporal.
+- [ ] Subir las fotos del mes.
 - [ ] Ver las gráficas.
 
 ## Para después
@@ -58,3 +140,7 @@ Está lista cuando pueda:
 - Modelo 3D con los músculos.
 - Coach con IA.
 - Registro de comida y proteína.
+
+## Licencia
+
+El código tiene licencia [MIT](LICENSE). La letra Barlow Condensed tiene la suya, la [OFL](assets/fonts/BarlowCondensed-OFL.txt).
