@@ -38,6 +38,9 @@ class WorkoutSet {
   int get hashCode => Object.hash(exerciseId, number, reps, weightKg);
 }
 
+/// The sets of an exercise in one workout.
+typedef ExerciseSession = ({DateTime day, List<WorkoutSet> sets});
+
 /// A visit to the gym, with every set done in it.
 @immutable
 class Workout {

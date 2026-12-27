@@ -36,9 +36,6 @@ List<TrainedWeek> trainedWeeks(
   ];
 }
 
-/// The sets of an exercise in one workout.
-typedef ExerciseSession = ({DateTime day, List<WorkoutSet> sets});
-
 /// How an exercise has gone over time.
 class ExerciseProgress {
   const ExerciseProgress({
