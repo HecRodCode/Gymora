@@ -1,0 +1,66 @@
+{
+  "cardio": {
+    "name": "Camina o pedalea suave",
+    "amount": "5 minutos",
+    "text": "Tienes que poder hablar sin ahogarte.",
+    "pictures": ["warm_up/treadmill.0.webp", "warm_up/stationary_bike.0.webp"]
+  },
+  "movements": [
+    {
+      "name": "Círculos con los brazos",
+      "amount": "10 hacia adelante y 10 hacia atrás",
+      "text": "Con los brazos estirados y sin prisa.",
+      "muscles": ["shoulders", "chest", "triceps"],
+      "pictures": ["warm_up/arm_circles.0.webp", "warm_up/arm_circles.1.webp"]
+    },
+    {
+      "name": "Abre y cruza los brazos",
+      "amount": "10 veces",
+      "text": "Cambia cada vez el brazo que va arriba.",
+      "muscles": ["chest", "back", "biceps"],
+      "pictures": ["warm_up/arm_crossovers.0.webp", "warm_up/arm_crossovers.1.webp"]
+    },
+    {
+      "name": "Junta los omóplatos",
+      "amount": "10 veces",
+      "text": "Lleva los codos atrás y aguanta 2 segundos.",
+      "muscles": ["back", "biceps"],
+      "pictures": ["warm_up/shoulder_blade_squeezes.0.webp", "warm_up/shoulder_blade_squeezes.1.webp"]
+    },
+    {
+      "name": "Sube los brazos por la pared",
+      "amount": "10 veces",
+      "text": "Con la espalda y las manos contra la pared.",
+      "muscles": ["shoulders", "triceps"],
+      "pictures": ["warm_up/wall_slides.0.webp", "warm_up/wall_slides.1.webp"]
+    },
+    {
+      "name": "Balancea la pierna",
+      "amount": "10 por pierna",
+      "text": "Agárrate de algo y no muevas la espalda.",
+      "muscles": ["hamstrings", "glutes"],
+      "pictures": ["warm_up/leg_swings.0.webp", "warm_up/leg_swings.1.webp"]
+    },
+    {
+      "name": "Sentadilla sin peso",
+      "amount": "10 veces",
+      "text": "Baja lento, hasta donde puedas sin molestia.",
+      "muscles": ["quadriceps", "glutes"],
+      "pictures": ["illustrations/Bodyweight_Squat.0.webp", "illustrations/Bodyweight_Squat.1.webp"]
+    },
+    {
+      "name": "Lleva la cadera atrás",
+      "amount": "10 veces",
+      "text": "Espalda recta y rodillas un poco dobladas.",
+      "muscles": ["hamstrings", "glutes"],
+      "pictures": ["warm_up/good_mornings.0.webp", "warm_up/good_mornings.1.webp"]
+    },
+    {
+      "name": "Rodilla al frente",
+      "amount": "10 por pierna",
+      "text": "Sin despegar el talón del piso.",
+      "muscles": ["calves", "quadriceps"],
+      "pictures": ["warm_up/ankle_rocks.0.webp", "warm_up/ankle_rocks.1.webp"]
+    }
+  ]
+}

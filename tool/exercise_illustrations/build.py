@@ -7,7 +7,8 @@ the coordinates of the 720 px result, and run the script again.
 
 It also builds a close-up of each muscle group in assets/exercises/muscles from
 groups.json: the square to cut from an exercise and, when it is not the muscle of
-that exercise, what to paint instead.
+that exercise, what to paint instead. The movements to warm up, in
+assets/exercises/warm_up, are in warm_up.json.
 
     python3 -m venv .venv && .venv/bin/pip install numpy pillow scipy
     .venv/bin/python tool/exercise_illustrations/build.py
@@ -31,6 +32,7 @@ HERE = Path(__file__).parent
 CACHE = HERE / ".cache"
 OUTPUT = HERE.parents[1] / "assets/exercises/illustrations"
 GROUPS = HERE.parents[1] / "assets/exercises/muscles"
+WARM_UP = HERE.parents[1] / "assets/exercises/warm_up"
 SIZE = 720
 GROUP_SIZE = 192
 
@@ -147,11 +149,11 @@ def hide(light, polygons):
 
 
 def build(item):
-    exercise, entry = item
+    folder, exercise, entry = item
     for index, (light, areas) in enumerate(frames_of(entry)):
         # Some floors are lit and would show where the source ends.
         light = hide(light, entry.get("hide", []))
-        render(light, areas).save(OUTPUT / f"{exercise}.{index}.webp", quality=84, method=6)
+        render(light, areas).save(folder / f"{exercise}.{index}.webp", quality=84, method=6)
 
 
 def build_group(item):
@@ -168,11 +170,14 @@ def build_group(item):
 def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     GROUPS.mkdir(parents=True, exist_ok=True)
+    WARM_UP.mkdir(parents=True, exist_ok=True)
     CACHE.mkdir(exist_ok=True)
     exercises = json.loads((HERE / "muscles.json").read_text())
     groups = json.loads((HERE / "groups.json").read_text())
+    warm_up = json.loads((HERE / "warm_up.json").read_text())
     with ProcessPoolExecutor(4) as pool:
-        list(pool.map(build, exercises.items()))
+        list(pool.map(build, [(OUTPUT, name, entry) for name, entry in exercises.items()]))
+        list(pool.map(build, [(WARM_UP, name, entry) for name, entry in warm_up.items()]))
         list(pool.map(build_group, [(n, g, exercises[g["exercise"]]) for n, g in groups.items()]))
 
 

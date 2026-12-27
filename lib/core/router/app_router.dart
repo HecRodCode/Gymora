@@ -22,6 +22,7 @@ import '../../features/routines/presentation/plans_screen.dart';
 import '../../features/routines/presentation/routine_editor_screen.dart';
 import '../../features/routines/presentation/routine_screen.dart';
 import '../../features/today/today_screen.dart';
+import '../../features/warm_up/presentation/warm_up_screen.dart';
 import '../../features/workouts/presentation/start_workout_button.dart';
 import '../../features/workouts/presentation/workout_screen.dart';
 import '../widgets/app_shell.dart';
@@ -46,6 +47,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             ExerciseScreen(id: state.pathParameters['exerciseId']!),
       ),
+      GoRoute(
+        path: AppRoutes.warmUp,
+        parentNavigatorKey: rootNavigator,
+        builder: (context, state) =>
+            WarmUpScreen(routineId: state.pathParameters['routineId']!),
+      ),
     ],
   );
 
@@ -67,6 +74,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.nestedExercise,
         builder: (context, state) =>
             ExerciseScreen(id: state.pathParameters['exerciseId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.warmUp,
+        builder: (context, state) =>
+            WarmUpScreen(routineId: state.pathParameters['routineId']!),
       ),
     ],
   );

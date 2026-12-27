@@ -9,6 +9,7 @@ abstract final class AppRoutes {
   static const reminder = 'reminders';
   static const workout = 'workout/:id';
   static const nestedExercise = 'exercises/:exerciseId';
+  static const warmUp = 'warm-up/:routineId';
   static const week = 'week';
   static const plan = 'plans';
   static const newRoutine = 'routines/new';
@@ -34,6 +35,10 @@ abstract final class AppRoutes {
   /// goes in [progress].
   static String exerciseIn(String parent, String exerciseId) =>
       '$parent/exercises/${Uri.encodeComponent(exerciseId)}';
+
+  /// The warm-up of a routine over [parent]: a workout or the routine itself.
+  static String warmUpIn(String parent, String routineId) =>
+      '$parent/warm-up/$routineId';
 
   static const weekPlan = '$calendar/$week';
   static const plans = '$calendar/$plan';

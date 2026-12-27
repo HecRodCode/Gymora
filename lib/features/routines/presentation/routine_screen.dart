@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../warm_up/presentation/warm_up_card.dart';
 import '../domain/routine.dart';
 import 'routine_exercise_tile.dart';
 import 'routine_providers.dart';
@@ -78,6 +79,10 @@ class RoutineScreen extends ConsumerWidget {
               if (action case final action?) ...[
                 const SizedBox(height: 16),
                 action,
+              ],
+              if (routine.exercises.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                WarmUpCard(routine),
               ],
             ],
           ),
