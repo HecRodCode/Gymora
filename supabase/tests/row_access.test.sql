@@ -1,7 +1,7 @@
 -- Each user can only reach their own rows, and signed-out clients reach nothing.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(38);
+select plan(43);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@example.com'),
@@ -10,7 +10,8 @@ insert into auth.users (id, email) values
 create temporary table app_tables (name text) on commit drop;
 insert into app_tables values
   ('routines'), ('routine_exercises'), ('planned_workouts'),
-  ('workout_sessions'), ('workout_sets'), ('body_weights'), ('progress_photos');
+  ('workout_sessions'), ('workout_sets'), ('body_weights'), ('progress_photos'),
+  ('settings');
 grant select on app_tables to anon, authenticated;
 
 select is(
@@ -41,6 +42,7 @@ insert into public.workout_sets (session_id, exercise_id, set_number, reps, weig
 insert into public.body_weights (measured_on, weight_kg) values ('2026-12-28', 74.3);
 insert into public.progress_photos (pose, taken_on, taken_at)
   values ('front', '2026-12-28', '2026-12-28 07:00-05');
+insert into public.settings (name, value) values ('theme', '{"mode":"dark"}');
 insert into storage.objects (bucket_id, name)
   values ('progress-photos', '00000000-0000-0000-0000-00000000000a/photo.jpg');
 
@@ -50,6 +52,9 @@ select throws_ok('delete from public.routines', '42501', null, 'hard deletes are
 select throws_ok(
   $$insert into public.body_weights (measured_on, weight_kg) values ('2026-12-28', 75)$$,
   '23505', null, 'only one body weight per day');
+select throws_ok(
+  $$insert into public.settings (name, value) values ('theme', '{}')$$,
+  '23505', null, 'only one row for each group of settings');
 select isnt_empty($$select 1 from storage.objects where bucket_id = 'progress-photos'$$,
   'owner reads their pictures');
 select throws_ok(
@@ -82,6 +87,7 @@ select throws_ok('select 1 from public.workout_sets', '42501', null, 'anon canno
 select throws_ok('select 1 from public.body_weights', '42501', null, 'anon cannot read body_weights');
 select throws_ok('select 1 from public.progress_photos', '42501', null,
   'anon cannot read progress_photos');
+select throws_ok('select 1 from public.settings', '42501', null, 'anon cannot read settings');
 select is_empty($$select 1 from storage.objects where bucket_id = 'progress-photos'$$,
   'anon cannot read pictures');
 select throws_ok(

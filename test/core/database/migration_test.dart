@@ -51,9 +51,10 @@ void main() {
 
   // Each version only added tables, so taking away the new ones goes back to it.
   for (final (version, newer) in [
-    (2, ['planned_workouts', 'body_weights', 'progress_photos']),
-    (3, ['body_weights', 'progress_photos']),
-    (4, ['progress_photos']),
+    (2, ['planned_workouts', 'body_weights', 'progress_photos', 'settings']),
+    (3, ['body_weights', 'progress_photos', 'settings']),
+    (4, ['progress_photos', 'settings']),
+    (5, ['settings']),
   ]) {
     test('keeps the workouts of a phone with version $version', () async {
       final file = File(
@@ -77,6 +78,7 @@ void main() {
       expect(await after.select(after.plannedWorkouts).get(), isEmpty);
       expect(await after.select(after.bodyWeights).get(), isEmpty);
       expect(await after.select(after.progressPhotos).get(), isEmpty);
+      expect(await after.select(after.settings).get(), isEmpty);
     });
   }
 }

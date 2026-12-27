@@ -77,6 +77,15 @@ class ProgressPhotos extends Table with SyncedTable {
   DateTimeColumn get takenAt => dateTime()();
 }
 
+@DataClassName('SettingRow')
+class Settings extends Table with SyncedTable {
+  /// Of the group, such as `reminders`.
+  TextColumn get name => text()();
+
+  /// Its values, as JSON.
+  TextColumn get value => text()();
+}
+
 /// How far each table has been downloaded.
 class SyncCursors extends Table {
   TextColumn get table_ => text().named('table_name')();

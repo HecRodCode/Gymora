@@ -47,7 +47,7 @@ class ThemeSheet extends ConsumerWidget {
                       mode,
                       isSelected: mode == selected,
                       onTap: () =>
-                          ref.read(themeModeProvider.notifier).choose(mode),
+                          ref.read(themeModeProvider.notifier).save(mode),
                     ),
                   ),
               ],

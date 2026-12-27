@@ -16,6 +16,7 @@ part 'app_database.g.dart';
     WorkoutSets,
     BodyWeights,
     ProgressPhotos,
+    Settings,
     SyncCursors,
   ],
 )
@@ -27,7 +28,7 @@ class AppDatabase extends _$AppDatabase {
     : super(driftDatabase(name: 'gymora_$userId'));
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -39,6 +40,7 @@ class AppDatabase extends _$AppDatabase {
       if (from < 3) await migrator.createTable(plannedWorkouts);
       if (from < 4) await migrator.createTable(bodyWeights);
       if (from < 5) await migrator.createTable(progressPhotos);
+      if (from < 6) await migrator.createTable(settings);
     },
   );
 
@@ -51,5 +53,6 @@ class AppDatabase extends _$AppDatabase {
     workoutSets,
     bodyWeights,
     progressPhotos,
+    settings,
   ];
 }

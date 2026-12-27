@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gymora/core/files/json_file.dart';
 import 'package:gymora/core/database/app_database.dart';
 import 'package:gymora/core/day.dart';
 import 'package:gymora/core/router/app_routes.dart';
@@ -9,7 +10,6 @@ import 'package:gymora/features/calendar/presentation/week_plan_screen.dart';
 import 'package:gymora/features/photos/presentation/photo_camera_screen.dart';
 import 'package:gymora/features/progress/data/body_weight_repository.dart';
 import 'package:gymora/features/progress/domain/body_weight.dart';
-import 'package:gymora/features/reminders/data/reminder_settings_store.dart';
 import 'package:gymora/features/reminders/domain/reminder.dart';
 import 'package:gymora/features/reminders/domain/reminder_settings.dart';
 import 'package:gymora/features/routines/data/routine_repository.dart';
@@ -82,7 +82,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  ReminderSettings saved() => ReminderSettingsStore(storage).read();
+  ReminderSettings saved() =>
+      JsonFile(storage, 'reminders.json').read(ReminderSettings.fromJson)!;
 
   testWidgets('asks once in Today and schedules the gym days', (tester) async {
     await prepare(tester);
