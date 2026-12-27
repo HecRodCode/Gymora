@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../../core/weight_text.dart';
 import '../../exercises/domain/equipment.dart';
 import '../../exercises/domain/exercise.dart';
@@ -34,6 +36,16 @@ String _eachSetText(List<WorkoutSet> sets, Exercise? exercise) {
   }
   final unit = exercise?.tracksTime ?? false ? ' segundos' : '';
   return '${parts.join(' · ')}$unit';
+}
+
+/// Such as "Subir a 42,5 kg", with the heaviest set.
+String heavierText(List<WorkoutSet> sets, {required bool isAssisted}) {
+  final weights = sets.map((set) => set.weightKg);
+  if (!isAssisted) return 'Subir a ${weightText(weights.reduce(math.max))} kg';
+  return switch (weights.reduce(math.min)) {
+    0 => 'Hacerlo sin ayuda',
+    final kg => 'Bajar la ayuda a ${weightText(kg)} kg',
+  };
 }
 
 /// Which weight to write down, since every equipment shows it differently.

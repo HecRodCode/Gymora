@@ -31,33 +31,40 @@ class WorkoutRepository {
   Stream<Workout?> watch(String id) =>
       _watch(_sessions.id.equals(id)).map((workouts) => workouts.firstOrNull);
 
-  /// For each exercise, its sets in the last workout before this one that
-  /// included it.
-  Stream<Map<String, List<WorkoutSet>>> watchLastTime(String workoutId) =>
-      _database
-          .customSelect(
-            'SELECT * FROM ('
-            '  SELECT s.*, RANK() OVER ('
-            '    PARTITION BY s.exercise_id ORDER BY w.started_at DESC, w.id'
-            '  ) AS recency'
-            '  FROM workout_sets s'
-            '  JOIN workout_sessions w ON w.id = s.session_id'
-            '  WHERE s.deleted_at IS NULL AND w.deleted_at IS NULL'
-            '    AND w.id <> ?1 AND w.started_at <'
-            '      (SELECT started_at FROM workout_sessions WHERE id = ?1)'
-            ') WHERE recency = 1 ORDER BY set_number',
-            variables: [Variable(workoutId)],
-            readsFrom: {_sets, _sessions},
-          )
-          .watch()
-          .map((rows) {
-            final sets = <String, List<WorkoutSet>>{};
-            for (final row in rows) {
-              final set = _toSet(_sets.map(row.data));
-              (sets[set.exerciseId] ??= []).add(set);
-            }
-            return sets;
-          });
+  /// For each exercise, the last [count] workouts before this one that included
+  /// it, newest first.
+  Stream<Map<String, List<ExerciseSession>>> watchLastTimes(
+    String workoutId, {
+    int count = 2,
+  }) => _database
+      .customSelect(
+        'SELECT * FROM ('
+        '  SELECT s.*, w.performed_on, DENSE_RANK() OVER ('
+        '    PARTITION BY s.exercise_id ORDER BY w.started_at DESC, w.id'
+        '  ) AS recency'
+        '  FROM workout_sets s'
+        '  JOIN workout_sessions w ON w.id = s.session_id'
+        '  WHERE s.deleted_at IS NULL AND w.deleted_at IS NULL'
+        '    AND w.id <> ?1 AND w.started_at <'
+        '      (SELECT started_at FROM workout_sessions WHERE id = ?1)'
+        ') WHERE recency <= ?2 ORDER BY recency, set_number',
+        variables: [Variable(workoutId), Variable(count)],
+        readsFrom: {_sets, _sessions},
+      )
+      .watch()
+      .map((rows) {
+        final sessions = <String, List<ExerciseSession>>{};
+        for (final row in rows) {
+          final set = _toSet(_sets.map(row.data));
+          final ofExercise = sessions[set.exerciseId] ??= [];
+          if (ofExercise.length < row.read<int>('recency')) {
+            final day = DateTime.parse(row.read<String>('performed_on'));
+            ofExercise.add((day: day, sets: []));
+          }
+          ofExercise.last.sets.add(set);
+        }
+        return sessions;
+      });
 
   /// The workouts from one day to another, both included, newest first.
   Stream<List<Workout>> watchBetween(DateTime from, DateTime to) =>

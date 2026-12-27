@@ -16,6 +16,9 @@ class WorkoutExerciseCard extends StatelessWidget {
     required this.family,
     required this.sets,
     required this.suggested,
+    this.heavier,
+    this.isHeavier = false,
+    required this.onHeavier,
     required this.onEdit,
     required this.onToggle,
     required this.onShowGuide,
@@ -31,6 +34,13 @@ class WorkoutExerciseCard extends StatelessWidget {
 
   /// What marking it saves. Null when the weight is unknown.
   final List<WorkoutSet>? suggested;
+
+  /// The same with more weight, when it is time for it.
+  final List<WorkoutSet>? heavier;
+
+  /// Whether the user chose [heavier].
+  final bool isHeavier;
+  final ValueChanged<bool> onHeavier;
   final VoidCallback onEdit;
   final VoidCallback onToggle;
   final VoidCallback onShowGuide;
@@ -94,6 +104,17 @@ class WorkoutExerciseCard extends StatelessWidget {
                             )
                           : muted,
                     ),
+                    if (heavier case final heavier? when !isDone)
+                      FilterChip(
+                        label: Text(
+                          heavierText(
+                            heavier,
+                            isAssisted: exercise?.isAssisted ?? false,
+                          ),
+                        ),
+                        selected: isHeavier,
+                        onSelected: onHeavier,
+                      ),
                   ],
                 ),
               ),

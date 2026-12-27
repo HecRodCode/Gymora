@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database_provider.dart';
+import '../../../core/files/photo_files_provider.dart';
+import '../data/heavier_exercises_store.dart';
 import '../data/workout_repository.dart';
 import '../domain/workout.dart';
 
@@ -22,13 +24,41 @@ final workoutProvider = StreamProvider.autoDispose.family<Workout?, String>(
       ref.watch(workoutRepositoryProvider)?.watch(id) ?? Stream.value(null),
 );
 
-/// What was lifted in each exercise before the workout with this id.
-final lastTimeProvider = StreamProvider.autoDispose
-    .family<Map<String, List<WorkoutSet>>, String>(
+/// What was lifted in each exercise before the workout with this id, newest
+/// first.
+final lastTimesProvider = StreamProvider.autoDispose
+    .family<Map<String, List<ExerciseSession>>, String>(
       (ref, id) =>
-          ref.watch(workoutRepositoryProvider)?.watchLastTime(id) ??
+          ref.watch(workoutRepositoryProvider)?.watchLastTimes(id) ??
           Stream.value(const {}),
     );
+
+/// The exercises that the user does with more weight in a workout.
+final heavierExercisesProvider =
+    NotifierProvider<HeavierExercisesNotifier, HeavierExercises>(
+      HeavierExercisesNotifier.new,
+    );
+
+class HeavierExercisesNotifier extends Notifier<HeavierExercises> {
+  late HeavierExercisesStore _store;
+
+  @override
+  HeavierExercises build() {
+    _store = HeavierExercisesStore(ref.watch(storageProvider));
+    return _store.read();
+  }
+
+  void choose(String workoutId, String exerciseId, {required bool isHeavier}) {
+    final ids = state.of(workoutId);
+    state = HeavierExercises(
+      workoutId: workoutId,
+      exerciseIds: isHeavier
+          ? {...ids, exerciseId}
+          : ({...ids}..remove(exerciseId)),
+    );
+    _store.write(state);
+  }
+}
 
 /// Newest first. Includes both ends.
 final workoutsBetweenProvider = StreamProvider.autoDispose
