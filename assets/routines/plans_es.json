@@ -1,0 +1,114 @@
+[
+  {
+    "name": "2 días · Cuerpo completo",
+    "description": "Lo mínimo para empezar. Deja al menos un día de descanso en medio.",
+    "routines": [
+      {
+        "name": "Cuerpo completo A",
+        "exercises": [
+          {"id": "Goblet_Squat", "sets": 3, "reps": 10},
+          {"id": "Dumbbell_Bench_Press", "sets": 3, "reps": 10},
+          {"id": "One-Arm_Dumbbell_Row", "sets": 3, "reps": 10},
+          {"id": "Dumbbell_Shoulder_Press", "sets": 2, "reps": 10},
+          {"id": "Plank", "sets": 3, "reps": 30}
+        ]
+      },
+      {
+        "name": "Cuerpo completo B",
+        "exercises": [
+          {"id": "Leg_Press", "sets": 3, "reps": 10},
+          {"id": "Stiff-Legged_Dumbbell_Deadlift", "sets": 3, "reps": 10},
+          {"id": "Wide-Grip_Lat_Pulldown", "sets": 3, "reps": 10},
+          {"id": "Machine_Bench_Press", "sets": 3, "reps": 10},
+          {"id": "Side_Lateral_Raise", "sets": 2, "reps": 15}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "3 días · Cuerpo completo",
+    "description": "Repites cada músculo varias veces por semana. Descansa un día entre rutinas.",
+    "routines": [
+      {
+        "name": "Cuerpo completo A",
+        "exercises": [
+          {"id": "Goblet_Squat", "sets": 3, "reps": 10},
+          {"id": "Dumbbell_Bench_Press", "sets": 3, "reps": 10},
+          {"id": "One-Arm_Dumbbell_Row", "sets": 3, "reps": 10},
+          {"id": "Side_Lateral_Raise", "sets": 2, "reps": 15},
+          {"id": "Plank", "sets": 3, "reps": 30}
+        ]
+      },
+      {
+        "name": "Cuerpo completo B",
+        "exercises": [
+          {"id": "Stiff-Legged_Dumbbell_Deadlift", "sets": 3, "reps": 10},
+          {"id": "Dumbbell_Shoulder_Press", "sets": 3, "reps": 10},
+          {"id": "Wide-Grip_Lat_Pulldown", "sets": 3, "reps": 10},
+          {"id": "Seated_Leg_Curl", "sets": 3, "reps": 12},
+          {"id": "Hammer_Curls", "sets": 2, "reps": 12}
+        ]
+      },
+      {
+        "name": "Cuerpo completo C",
+        "exercises": [
+          {"id": "Leg_Press", "sets": 3, "reps": 10},
+          {"id": "Incline_Dumbbell_Press", "sets": 3, "reps": 10},
+          {"id": "Seated_Cable_Rows", "sets": 3, "reps": 10},
+          {"id": "Machine_Hip_Thrust", "sets": 3, "reps": 10},
+          {"id": "Standing_Dumbbell_Triceps_Extension", "sets": 2, "reps": 12}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "4 días · Por grupos musculares",
+    "description": "Cada día trabaja una zona distinta, con más ejercicios para cada una.",
+    "routines": [
+      {
+        "name": "Pecho y tríceps",
+        "exercises": [
+          {"id": "Barbell_Bench_Press_-_Medium_Grip", "sets": 4, "reps": 8},
+          {"id": "Incline_Dumbbell_Press", "sets": 3, "reps": 10},
+          {"id": "Butterfly", "sets": 3, "reps": 12},
+          {"id": "Dips_-_Triceps_Version", "sets": 3, "reps": 8},
+          {"id": "Triceps_Pushdown", "sets": 3, "reps": 12},
+          {"id": "Standing_Dumbbell_Triceps_Extension", "sets": 2, "reps": 12}
+        ]
+      },
+      {
+        "name": "Cuádriceps y abdomen",
+        "exercises": [
+          {"id": "Barbell_Squat", "sets": 4, "reps": 8},
+          {"id": "Leg_Press", "sets": 3, "reps": 10},
+          {"id": "Leg_Extensions", "sets": 3, "reps": 12},
+          {"id": "Seated_Leg_Curl", "sets": 3, "reps": 12},
+          {"id": "Standing_Calf_Raises", "sets": 4, "reps": 12},
+          {"id": "Plank", "sets": 3, "reps": 30}
+        ]
+      },
+      {
+        "name": "Espalda y bíceps",
+        "exercises": [
+          {"id": "Wide-Grip_Lat_Pulldown", "sets": 4, "reps": 10},
+          {"id": "Seated_Cable_Rows", "sets": 3, "reps": 10},
+          {"id": "One-Arm_Dumbbell_Row", "sets": 3, "reps": 10},
+          {"id": "Face_Pull", "sets": 3, "reps": 15},
+          {"id": "Barbell_Curl", "sets": 3, "reps": 10},
+          {"id": "Hammer_Curls", "sets": 3, "reps": 12}
+        ]
+      },
+      {
+        "name": "Glúteo, femoral y hombro",
+        "exercises": [
+          {"id": "Romanian_Deadlift", "sets": 4, "reps": 8},
+          {"id": "Barbell_Hip_Thrust", "sets": 3, "reps": 10},
+          {"id": "Split_Squat_with_Dumbbells", "sets": 3, "reps": 10},
+          {"id": "Dumbbell_Shoulder_Press", "sets": 3, "reps": 10},
+          {"id": "Side_Lateral_Raise", "sets": 3, "reps": 15},
+          {"id": "Seated_Calf_Raise", "sets": 3, "reps": 15}
+        ]
+      }
+    ]
+  }
+]
