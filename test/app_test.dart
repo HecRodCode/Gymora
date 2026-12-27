@@ -7,7 +7,7 @@ import 'support/pump_app.dart';
 const _tabs = {
   'Hoy': 'Aún no tienes rutinas',
   'Calendario': 'Rutinas listas',
-  'Progreso': 'Todavía no hay datos',
+  'Progreso': 'Tu peso',
   'Ejercicios': 'Aperturas de pecho',
 };
 
