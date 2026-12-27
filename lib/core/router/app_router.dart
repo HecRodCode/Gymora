@@ -13,6 +13,7 @@ import '../../features/routines/presentation/plans_screen.dart';
 import '../../features/routines/presentation/routine_editor_screen.dart';
 import '../../features/routines/presentation/routine_screen.dart';
 import '../../features/today/today_screen.dart';
+import '../../features/workouts/presentation/workout_screen.dart';
 import '../widgets/app_shell.dart';
 import 'app_routes.dart';
 
@@ -57,6 +58,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.today,
                 builder: (context, state) => const TodayScreen(),
+                routes: [
+                  GoRoute(
+                    path: AppRoutes.workout,
+                    parentNavigatorKey: rootNavigator,
+                    builder: (context, state) =>
+                        WorkoutScreen(id: state.pathParameters['id']!),
+                    routes: [
+                      GoRoute(
+                        path: AppRoutes.workoutExercise,
+                        parentNavigatorKey: rootNavigator,
+                        builder: (context, state) => ExerciseScreen(
+                          id: state.pathParameters['exerciseId']!,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),
