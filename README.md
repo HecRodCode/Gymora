@@ -16,6 +16,7 @@ Es un proyecto personal y abierto: puedes clonarlo, usarlo con tu propia base de
 - Rutina del día, según tu semana, con sus ejercicios antes de empezar.
 - Calentamiento de unos 8 minutos, con imágenes y según los músculos del día. No hay nada que marcar.
 - Cada ejercicio se marca con un toque y sale con el peso de la última vez. También puedes marcar todo al terminar.
+- Cuando logras lo mismo dos veces seguidas, te propone subir de peso.
 - Si las series fueron distintas, se anotan una por una.
 
 ### Calendario
@@ -117,6 +118,7 @@ Si `GOOGLE_WEB_CLIENT_ID` está vacío, el botón no aparece. Para activarlo:
 | Las rutinas listas | `assets/routines/plans_es.json` |
 | Los ejercicios y sus métodos | `assets/exercises`, explicado en su [README](assets/exercises/README.md) |
 | El calentamiento | `assets/exercises/warm_up_es.json` |
+| Cuándo y cuánto subir de peso | `lib/features/workouts/domain/weight_increase.dart` |
 | Las figuras y los músculos marcados | `tool/exercise_illustrations` |
 | Las figuras y siluetas de las fotos | `tool/exercise_illustrations/poses.py` |
 | Las horas de los avisos | En la app: Tu cuenta > Avisos. Las iniciales están en `lib/features/reminders/domain/reminder_settings.dart` |
