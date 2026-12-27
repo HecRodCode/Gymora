@@ -49,6 +49,7 @@ abstract final class AppTheme {
     required Color accent,
   }) {
     final base = ThemeData(colorScheme: colors);
+    final soft = colors.onSurface.withValues(alpha: 0.06);
     final text = base.textTheme;
     final buttonText = text.labelLarge?.copyWith(
       fontSize: 16,
@@ -144,6 +145,19 @@ abstract final class AppTheme {
       dialogTheme: DialogThemeData(backgroundColor: colors.surfaceContainer),
       datePickerTheme: DatePickerThemeData(
         backgroundColor: colors.surfaceContainer,
+      ),
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: colors.surfaceContainer,
+        dialBackgroundColor: soft,
+        hourMinuteColor: WidgetStateColor.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? colors.primary : soft,
+        ),
+        hourMinuteTextColor: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? colors.onPrimary
+              : colors.onSurface,
+        ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colors.surfaceContainer,
