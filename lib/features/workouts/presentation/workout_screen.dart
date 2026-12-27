@@ -318,7 +318,14 @@ class _WorkoutState extends ConsumerState<_Workout> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(widget.routine?.name ?? 'Entrenamiento'),
+          title: Text(
+            widget.routine?.name ?? 'Entrenamiento',
+            // The whole name, which often has three muscles.
+            maxLines: 2,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
           actions: [
             IconButton(
               tooltip: 'Borrar entrenamiento',

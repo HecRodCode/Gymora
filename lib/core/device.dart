@@ -15,6 +15,11 @@ class Device {
   Future<void> keepScreenOn(bool isOn) =>
       _channel.invokeMethod('keepScreenOn', isOn);
 
+  /// Android opens the app with the colors of this theme, `light`, `dark` or
+  /// `system`, instead of the ones of the phone. From Android 12.
+  Future<void> openWithTheme(String name) =>
+      _channel.invokeMethod('openWithTheme', name);
+
   /// The page of this app in the settings, to change its permissions.
   Future<void> openSettings() => _channel.invokeMethod('openSettings');
 }
