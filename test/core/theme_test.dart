@@ -1,0 +1,69 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gymora/core/theme/app_colors.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../support/fake_auth_repository.dart';
+import '../support/pump_app.dart';
+
+void main() {
+  Future<void> open(WidgetTester tester, {Brightness? phone}) async {
+    if (phone != null) {
+      tester.platformDispatcher.platformBrightnessTestValue = phone;
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+    }
+    await pumpApp(tester, FakeAuthRepository(currentUser: testUser));
+  }
+
+  Future<void> tap(WidgetTester tester, Finder finder) async {
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  Color background(WidgetTester tester) =>
+      Theme.of(tester.element(find.byType(NavigationBar)))
+          .scaffoldBackgroundColor;
+
+  testWidgets('the button switches between white and black', (tester) async {
+    await open(tester);
+    expect(background(tester), AppColors.white);
+
+    await tap(tester, find.byTooltip('Usar modo oscuro'));
+    expect(background(tester), AppColors.black);
+    // The clock of the phone has to be readable over it.
+    expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.light);
+
+    await tap(tester, find.byTooltip('Usar modo claro'));
+    expect(background(tester), AppColors.white);
+    expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.dark);
+  });
+
+  testWidgets('follows the phone until another one is chosen', (tester) async {
+    await open(tester, phone: Brightness.dark);
+    expect(background(tester), AppColors.black);
+
+    await tap(tester, tabNamed('Tu cuenta'));
+    await tap(tester, find.text('Claro'));
+    expect(background(tester), AppColors.white);
+
+    await tap(tester, find.text('Como el teléfono'));
+    expect(background(tester), AppColors.black);
+  });
+
+  for (final brightness in Brightness.values) {
+    testWidgets(
+      'the account is readable in ${brightness.name} mode with large text',
+      (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        final semantics = tester.ensureSemantics();
+        await open(tester, phone: brightness);
+        await tap(tester, tabNamed('Tu cuenta'));
+
+        expect(tester.takeException(), isNull);
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        semantics.dispose();
+      },
+    );
+  }
+}

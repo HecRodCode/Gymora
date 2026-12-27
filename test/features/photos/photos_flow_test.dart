@@ -80,7 +80,7 @@ void main() {
       camera: camera,
       device: device,
     );
-    await tester.tap(find.text('Progreso'));
+    await tester.tap(tabNamed('Progreso'));
     await tester.pumpAndSettle();
     await tap(tester, find.text('Fotos'));
   }

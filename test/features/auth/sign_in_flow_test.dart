@@ -106,7 +106,7 @@ void main() {
   testWidgets('signing out returns to the sign-in screen', (tester) async {
     await pumpApp(tester, FakeAuthRepository(currentUser: testUser));
 
-    await tester.tap(find.byTooltip('Tu cuenta'));
+    await tester.tap(tabNamed('Tu cuenta'));
     await tester.pumpAndSettle();
     expect(find.text(testUser.email), findsOneWidget);
 

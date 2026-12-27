@@ -71,7 +71,7 @@ void main() {
       FakeAuthRepository(currentUser: testUser),
       database: database,
     );
-    await tester.tap(find.text('Progreso'));
+    await tester.tap(tabNamed('Progreso'));
     await tester.pumpAndSettle();
   }
 

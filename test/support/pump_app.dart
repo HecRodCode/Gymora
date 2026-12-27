@@ -18,6 +18,7 @@ import 'package:gymora/features/photos/presentation/photo_providers.dart';
 import 'package:gymora/features/reminders/data/reminder_settings_store.dart';
 import 'package:gymora/features/reminders/domain/reminder_settings.dart';
 import 'package:gymora/features/reminders/presentation/reminder_providers.dart';
+import 'package:material_ui/material_ui.dart' show NavigationBar, Tooltip;
 import 'package:gymora/features/routines/data/routine_plan_loader.dart';
 import 'package:gymora/features/routines/domain/routine_plan.dart';
 import 'package:gymora/features/routines/presentation/routine_providers.dart';
@@ -95,3 +96,11 @@ Future<void> pumpApp(
   );
   await tester.pumpAndSettle();
 }
+
+/// The icon of a tab, by its name.
+Finder tabNamed(String name) => find.descendant(
+  of: find.byType(NavigationBar),
+  matching: find.byWidgetPredicate(
+    (widget) => widget is Tooltip && widget.message == name,
+  ),
+);

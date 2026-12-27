@@ -8,7 +8,7 @@ import '../../support/pump_app.dart';
 
 Future<void> _openCatalog(WidgetTester tester) async {
   await pumpApp(tester, FakeAuthRepository(currentUser: testUser));
-  await tester.tap(find.text('Ejercicios'));
+  await tester.tap(tabNamed('Ejercicios'));
   await tester.pumpAndSettle();
 }
 
