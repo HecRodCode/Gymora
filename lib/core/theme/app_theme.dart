@@ -135,7 +135,10 @@ abstract final class AppTheme {
         backgroundColor: colors.surfaceContainer,
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: colors.surfaceContainer,
+        height: 72,
+        elevation: 0,
+        // The floating bar paints the background.
+        backgroundColor: Colors.transparent,
         indicatorColor: AppColors.yellow,
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(

@@ -1,0 +1,82 @@
+[
+ {
+  "id": "Seated_Leg_Press",
+  "name": "Seated Leg Press",
+  "level": "beginner",
+  "equipment": "machine",
+  "category": "strength",
+  "primaryMuscles": [
+   "quadriceps"
+  ],
+  "secondaryMuscles": [
+   "calves",
+   "glutes",
+   "hamstrings"
+  ],
+  "instructions": []
+ },
+ {
+  "id": "Knee_Plank",
+  "name": "Knee Plank",
+  "level": "beginner",
+  "equipment": "body only",
+  "category": "strength",
+  "primaryMuscles": [
+   "abdominals"
+  ],
+  "secondaryMuscles": [
+   "shoulders"
+  ],
+  "instructions": []
+ },
+ {
+  "id": "Machine_Hip_Thrust",
+  "name": "Machine Hip Thrust",
+  "level": "beginner",
+  "equipment": "machine",
+  "category": "strength",
+  "primaryMuscles": [
+   "glutes"
+  ],
+  "secondaryMuscles": [
+   "hamstrings"
+  ],
+  "instructions": []
+ },
+ {
+  "id": "Machine_Lateral_Raise",
+  "name": "Machine Lateral Raise",
+  "level": "beginner",
+  "equipment": "machine",
+  "category": "strength",
+  "primaryMuscles": [
+   "shoulders"
+  ],
+  "secondaryMuscles": [],
+  "instructions": []
+ },
+ {
+  "id": "Cable_Lateral_Raise",
+  "name": "Cable Lateral Raise",
+  "level": "beginner",
+  "equipment": "cable",
+  "category": "strength",
+  "primaryMuscles": [
+   "shoulders"
+  ],
+  "secondaryMuscles": [],
+  "instructions": []
+ },
+ {
+  "id": "Dumbbell_Seated_Calf_Raise",
+  "name": "Dumbbell Seated Calf Raise",
+  "level": "beginner",
+  "equipment": "dumbbell",
+  "category": "strength",
+  "primaryMuscles": [
+   "calves"
+  ],
+  "secondaryMuscles": [],
+  "instructions": []
+ }
+]

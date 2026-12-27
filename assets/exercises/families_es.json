@@ -1,0 +1,392 @@
+[
+ {
+  "name": "Press de banca",
+  "methods": [
+   {
+    "id": "Barbell_Bench_Press_-_Medium_Grip",
+    "label": "Barra"
+   },
+   {
+    "id": "Dumbbell_Bench_Press",
+    "label": "Mancuernas"
+   },
+   {
+    "id": "Machine_Bench_Press",
+    "label": "Máquina"
+   },
+   {
+    "id": "Smith_Machine_Bench_Press",
+    "label": "Smith"
+   }
+  ]
+ },
+ {
+  "name": "Press inclinado",
+  "methods": [
+   {
+    "id": "Incline_Dumbbell_Press",
+    "label": "Mancuernas"
+   },
+   {
+    "id": "Barbell_Incline_Bench_Press_-_Medium_Grip",
+    "label": "Barra"
+   },
+   {
+    "id": "Leverage_Incline_Chest_Press",
+    "label": "Máquina"
+   },
+   {
+    "id": "Smith_Machine_Incline_Bench_Press",
+    "label": "Smith"
+   }
+  ]
+ },
+ {
+  "name": "Aperturas de pecho",
+  "methods": [
+   {
+    "id": "Butterfly",
+    "label": "Máquina"
+   },
+   {
+    "id": "Dumbbell_Flyes",
+    "label": "Mancuernas"
+   },
+   {
+    "id": "Cable_Crossover",
+    "label": "Polea"
+   }
+  ]
+ },
+ {
+  "name": "Fondos",
+  "methods": [
+   {
+    "id": "Dips_-_Triceps_Version",
+    "label": "Asistidos"
+   },
+   {
+    "id": "Parallel_Bar_Dip",
+    "label": "Paralelas"
+   },
+   {
+    "id": "Bench_Dips",
+    "label": "Banco"
+   },
+   {
+    "id": "Dip_Machine",
+    "label": "Máquina sentado"
+   }
+  ]
+ },
+ {
+  "name": "Extensión de tríceps",
+  "methods": [
+   {
+    "id": "Triceps_Pushdown",
+    "label": "Polea"
+   },
+   {
+    "id": "Machine_Triceps_Extension",
+    "label": "Máquina"
+   },
+   {
+    "id": "Tricep_Dumbbell_Kickback",
+    "label": "Patada con mancuerna"
+   },
+   {
+    "id": "EZ-Bar_Skullcrusher",
+    "label": "Acostado con barra Z"
+   }
+  ]
+ },
+ {
+  "name": "Extensión de tríceps sobre la cabeza",
+  "methods": [
+   {
+    "id": "Standing_Dumbbell_Triceps_Extension",
+    "label": "Mancuerna"
+   },
+   {
+    "id": "Cable_Rope_Overhead_Triceps_Extension",
+    "label": "Polea"
+   }
+  ]
+ },
+ {
+  "name": "Sentadilla",
+  "methods": [
+   {
+    "id": "Barbell_Squat",
+    "label": "Barra"
+   },
+   {
+    "id": "Goblet_Squat",
+    "label": "Goblet"
+   },
+   {
+    "id": "Smith_Machine_Squat",
+    "label": "Smith"
+   },
+   {
+    "id": "Hack_Squat",
+    "label": "Hack"
+   },
+   {
+    "id": "Bodyweight_Squat",
+    "label": "Sin peso"
+   }
+  ]
+ },
+ {
+  "name": "Prensa de piernas",
+  "methods": [
+   {
+    "id": "Leg_Press",
+    "label": "Inclinada"
+   },
+   {
+    "id": "Seated_Leg_Press",
+    "label": "Sentado"
+   }
+  ]
+ },
+ {
+  "name": "Curl femoral",
+  "methods": [
+   {
+    "id": "Seated_Leg_Curl",
+    "label": "Sentado"
+   },
+   {
+    "id": "Lying_Leg_Curls",
+    "label": "Acostado"
+   },
+   {
+    "id": "Standing_Leg_Curl",
+    "label": "De pie"
+   }
+  ]
+ },
+ {
+  "name": "Pantorrilla de pie",
+  "methods": [
+   {
+    "id": "Standing_Calf_Raises",
+    "label": "Máquina"
+   },
+   {
+    "id": "Standing_Dumbbell_Calf_Raise",
+    "label": "Mancuernas"
+   },
+   {
+    "id": "Smith_Machine_Calf_Raise",
+    "label": "Smith"
+   }
+  ]
+ },
+ {
+  "name": "Pantorrilla sentado",
+  "methods": [
+   {
+    "id": "Seated_Calf_Raise",
+    "label": "Máquina"
+   },
+   {
+    "id": "Dumbbell_Seated_Calf_Raise",
+    "label": "Mancuernas"
+   }
+  ]
+ },
+ {
+  "name": "Plancha",
+  "methods": [
+   {
+    "id": "Plank",
+    "label": "Antebrazos"
+   },
+   {
+    "id": "Knee_Plank",
+    "label": "Con rodillas"
+   },
+   {
+    "id": "Side_Bridge",
+    "label": "Lateral"
+   }
+  ]
+ },
+ {
+  "name": "Jalón al pecho",
+  "methods": [
+   {
+    "id": "Wide-Grip_Lat_Pulldown",
+    "label": "Agarre abierto"
+   },
+   {
+    "id": "Close-Grip_Front_Lat_Pulldown",
+    "label": "Agarre cerrado"
+   },
+   {
+    "id": "Underhand_Cable_Pulldowns",
+    "label": "Agarre supino"
+   }
+  ]
+ },
+ {
+  "name": "Remo sentado",
+  "methods": [
+   {
+    "id": "Seated_Cable_Rows",
+    "label": "Polea"
+   },
+   {
+    "id": "Leverage_Iso_Row",
+    "label": "Máquina"
+   }
+  ]
+ },
+ {
+  "name": "Remo inclinado",
+  "methods": [
+   {
+    "id": "One-Arm_Dumbbell_Row",
+    "label": "Mancuerna a un brazo"
+   },
+   {
+    "id": "Dumbbell_Incline_Row",
+    "label": "Apoyado en banco"
+   },
+   {
+    "id": "Bent_Over_Barbell_Row",
+    "label": "Barra"
+   }
+  ]
+ },
+ {
+  "name": "Hombro posterior",
+  "methods": [
+   {
+    "id": "Face_Pull",
+    "label": "Face pull"
+   },
+   {
+    "id": "Seated_Bent-Over_Rear_Delt_Raise",
+    "label": "Mancuernas"
+   },
+   {
+    "id": "Reverse_Machine_Flyes",
+    "label": "Máquina"
+   }
+  ]
+ },
+ {
+  "name": "Curl de bíceps",
+  "methods": [
+   {
+    "id": "Barbell_Curl",
+    "label": "Barra"
+   },
+   {
+    "id": "Dumbbell_Bicep_Curl",
+    "label": "Mancuernas"
+   },
+   {
+    "id": "EZ-Bar_Curl",
+    "label": "Barra Z"
+   },
+   {
+    "id": "Standing_Biceps_Cable_Curl",
+    "label": "Polea"
+   }
+  ]
+ },
+ {
+  "name": "Curl martillo",
+  "methods": [
+   {
+    "id": "Hammer_Curls",
+    "label": "Mancuernas"
+   },
+   {
+    "id": "Cross_Body_Hammer_Curl",
+    "label": "Cruzado"
+   },
+   {
+    "id": "Cable_Hammer_Curls_-_Rope_Attachment",
+    "label": "Cuerda en polea"
+   }
+  ]
+ },
+ {
+  "name": "Peso muerto rumano",
+  "methods": [
+   {
+    "id": "Romanian_Deadlift",
+    "label": "Barra"
+   },
+   {
+    "id": "Stiff-Legged_Dumbbell_Deadlift",
+    "label": "Mancuernas"
+   },
+   {
+    "id": "Smith_Machine_Stiff-Legged_Deadlift",
+    "label": "Smith"
+   }
+  ]
+ },
+ {
+  "name": "Hip thrust",
+  "methods": [
+   {
+    "id": "Barbell_Hip_Thrust",
+    "label": "Barra"
+   },
+   {
+    "id": "Machine_Hip_Thrust",
+    "label": "Máquina"
+   },
+   {
+    "id": "Barbell_Glute_Bridge",
+    "label": "En el piso"
+   }
+  ]
+ },
+ {
+  "name": "Press de hombro",
+  "methods": [
+   {
+    "id": "Dumbbell_Shoulder_Press",
+    "label": "Mancuernas"
+   },
+   {
+    "id": "Machine_Shoulder_Military_Press",
+    "label": "Máquina"
+   },
+   {
+    "id": "Standing_Military_Press",
+    "label": "Barra"
+   },
+   {
+    "id": "Smith_Machine_Overhead_Shoulder_Press",
+    "label": "Smith"
+   }
+  ]
+ },
+ {
+  "name": "Elevaciones laterales",
+  "methods": [
+   {
+    "id": "Side_Lateral_Raise",
+    "label": "Mancuernas"
+   },
+   {
+    "id": "Machine_Lateral_Raise",
+    "label": "Máquina"
+   },
+   {
+    "id": "Cable_Lateral_Raise",
+    "label": "Polea"
+   }
+  ]
+ }
+]
