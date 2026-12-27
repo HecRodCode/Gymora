@@ -6,9 +6,9 @@ import 'support/pump_app.dart';
 
 const _tabs = {
   'Hoy': 'Sin rutina para hoy',
-  'Calendario': 'Semana sin planear',
+  'Calendario': 'Mis rutinas',
   'Progreso': 'Todavía no hay datos',
-  'Ejercicios': 'Con guía en español',
+  'Ejercicios': 'Aperturas de pecho',
 };
 
 Finder _destination(String label) =>
@@ -37,6 +37,21 @@ void main() {
       await tester.tap(_destination(label));
       await tester.pumpAndSettle();
       expect(find.text(content), findsOneWidget, reason: label);
+    }
+  });
+
+  testWidgets('the navigation bar floats with buttons and with gestures', (
+    tester,
+  ) async {
+    await _pumpSignedIn(tester);
+    for (final (system, space) in [(0.0, 12), (24.0, 24), (48.0, 60)]) {
+      tester.view
+        ..padding = FakeViewPadding(bottom: system)
+        ..viewPadding = FakeViewPadding(bottom: system);
+      await tester.pumpAndSettle();
+      final bar = tester.getRect(find.byType(NavigationBar));
+      expect(640 - bar.bottom, space, reason: 'system area of $system');
+      expect(bar.height, 72, reason: 'system area of $system');
     }
   });
 

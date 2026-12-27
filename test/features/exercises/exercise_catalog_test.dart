@@ -15,7 +15,6 @@ void main() {
     for (final family in testCatalog.families)
       for (final method in family.methods) method.exercise,
   ];
-  final guided = exercises.where((e) => e.hasGuide).toList();
 
   /// Family name and method label of every result.
   Map<String, String> search(String query, {MuscleGroup? group}) => {
@@ -28,18 +27,15 @@ void main() {
     final catalog = await loadExerciseCatalog(rootBundle);
 
     expect(catalog.families, hasLength(testCatalog.families.length));
-    expect(catalog.families.first.hasGuide, isTrue);
   });
 
   test('lists every exercise once', () {
-    // 897 from the catalog and 6 of our own.
-    expect(exercises, hasLength(903));
-    expect({for (final e in exercises) e.id}, hasLength(903));
+    expect(exercises, hasLength(72));
+    expect({for (final e in exercises) e.id}, hasLength(72));
   });
 
   test('every guide is complete and its pictures exist', () {
-    expect(guided, hasLength(72));
-    for (final exercise in guided) {
+    for (final exercise in exercises) {
       expect(exercise.steps, isNotEmpty, reason: exercise.id);
       expect(exercise.mistakes, isNotEmpty, reason: exercise.id);
       expect(exercise.illustrations, isNotEmpty, reason: exercise.id);
@@ -48,20 +44,22 @@ void main() {
       }
     }
     final pictures = Directory('assets/exercises/illustrations').listSync();
-    expect(guided.expand((e) => e.illustrations), hasLength(pictures.length));
+    expect(
+      exercises.expand((e) => e.illustrations),
+      hasLength(pictures.length),
+    );
   });
 
-  test('every method in a family has a guide and its own label', () {
-    for (final family in testCatalog.families.where((f) => f.hasGuide)) {
+  test('every method in a family has its own label', () {
+    for (final family in testCatalog.families) {
       final methods = family.methods;
-      expect(methods.every((m) => m.exercise.hasGuide), isTrue);
       expect({for (final m in methods) m.label}, hasLength(methods.length));
     }
   });
 
   test('every position mark can be drawn over its picture', () {
-    expect(guided.every((e) => e.position.isNotEmpty), isTrue);
-    for (final cue in guided.expand((e) => e.position)) {
+    expect(exercises.every((e) => e.position.isNotEmpty), isTrue);
+    for (final cue in exercises.expand((e) => e.position)) {
       final points = switch (cue.mark) {
         CueMark.ring => 1,
         CueMark.line || CueMark.arrow => 2,
@@ -94,6 +92,13 @@ void main() {
 
     expect(chest, contains('Press de banca'));
     expect(chest, isNot(contains('Press de hombro')));
+  });
+
+  test('only offers filters that have exercises', () {
+    expect(testCatalog.muscleGroups, isNot(contains(MuscleGroup.neck)));
+    for (final group in testCatalog.muscleGroups) {
+      expect(search('', group: group), isNotEmpty, reason: group.label);
+    }
   });
 
   test('knows the family of each exercise', () {

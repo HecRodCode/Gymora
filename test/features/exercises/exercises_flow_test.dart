@@ -73,7 +73,7 @@ void main() {
 
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    expect(find.text('Con guía en español'), findsOneWidget);
+    expect(find.widgetWithText(ExerciseTile, 'Remo inclinado'), findsOneWidget);
   });
 
   testWidgets('changes the method inside the exercise', (tester) async {
@@ -157,13 +157,6 @@ void main() {
     expect(_isSelected(tester, 'Inicio'), isTrue);
   });
 
-  testWidgets('shows exercises that have no guide yet', (tester) async {
-    await _openExercise(tester, 'Ab Roller');
-
-    expect(find.text('Cómo se hace'), findsOneWidget);
-    expect(find.text('Errores comunes'), findsNothing);
-  });
-
   for (final brightness in Brightness.values) {
     testWidgets(
       'an exercise is readable in ${brightness.name} mode with large text',
@@ -175,13 +168,15 @@ void main() {
         final semantics = tester.ensureSemantics();
         await _openExercise(tester, 'Plancha');
 
-        for (var i = 0; i < 6; i++) {
-          expect(tester.takeException(), isNull);
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
-          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-          await tester.drag(find.byType(ListView).last, const Offset(0, -400));
-          await tester.pumpAndSettle();
-        }
+        // Tall enough to see all of it: what the navigation bar covers in the
+        // middle of a scroll cannot be measured.
+        tester.view.physicalSize = const Size(360, 8000);
+        await tester.pumpAndSettle();
+        expect(find.text('Explicación completa').hitTestable(), findsOneWidget);
+
+        expect(tester.takeException(), isNull);
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         semantics.dispose();
       },
     );
