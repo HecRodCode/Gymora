@@ -1,9 +1,11 @@
 package com.hecrodcode.gymora
 
+import android.app.UiModeManager
 import android.content.Intent
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
@@ -21,6 +23,7 @@ class MainActivity : FlutterActivity() {
                 when (call.method) {
                     "beep" -> beep(isLong = call.arguments == true)
                     "keepScreenOn" -> keepScreenOn(call.arguments == true)
+                    "openWithTheme" -> openWithTheme(call.arguments as String)
                     "openSettings" -> openSettings()
                     else -> return@setMethodCallHandler result.notImplemented()
                 }
@@ -43,6 +46,18 @@ class MainActivity : FlutterActivity() {
     private fun keepScreenOn(isOn: Boolean) {
         val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
         if (isOn) window.addFlags(flag) else window.clearFlags(flag)
+    }
+
+    /** The app may be dark while the phone is not. Android remembers it. */
+    private fun openWithTheme(name: String) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        getSystemService(UiModeManager::class.java).setApplicationNightMode(
+            when (name) {
+                "dark" -> UiModeManager.MODE_NIGHT_YES
+                "light" -> UiModeManager.MODE_NIGHT_NO
+                else -> UiModeManager.MODE_NIGHT_AUTO
+            },
+        )
     }
 
     private fun openSettings() {

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/device.dart';
 import 'core/router/app_router.dart';
 import 'core/sync/sync_providers.dart';
 import 'core/theme/app_theme.dart';
@@ -15,6 +16,12 @@ final _openedReminderProvider = Provider<void>((ref) {
   ref.onDispose(opened.cancel);
 });
 
+/// So that the app does not open in white when it is dark.
+final _openingThemeProvider = Provider<void>((ref) {
+  final mode = ref.watch(themeModeProvider);
+  ref.watch(deviceProvider).openWithTheme(mode.name);
+});
+
 class GymoraApp extends ConsumerWidget {
   const GymoraApp({super.key});
 
@@ -24,7 +31,8 @@ class GymoraApp extends ConsumerWidget {
     ref
       ..listen(syncProvider, (_, _) {})
       ..listen(reminderSchedulerProvider, (_, _) {})
-      ..listen(_openedReminderProvider, (_, _) {});
+      ..listen(_openedReminderProvider, (_, _) {})
+      ..listen(_openingThemeProvider, (_, _) {});
 
     return MaterialApp.router(
       title: 'Gymora',
