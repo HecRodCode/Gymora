@@ -4,15 +4,24 @@ import 'package:gymora/core/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_auth_repository.dart';
+import '../support/fake_device.dart';
 import '../support/pump_app.dart';
 
 void main() {
-  Future<void> open(WidgetTester tester, {Brightness? phone}) async {
+  Future<void> open(
+    WidgetTester tester, {
+    Brightness? phone,
+    FakeDevice? device,
+  }) async {
     if (phone != null) {
       tester.platformDispatcher.platformBrightnessTestValue = phone;
       addTearDown(tester.platformDispatcher.clearAllTestValues);
     }
-    await pumpApp(tester, FakeAuthRepository(currentUser: testUser));
+    await pumpApp(
+      tester,
+      FakeAuthRepository(currentUser: testUser),
+      device: device,
+    );
   }
 
   Future<void> tap(WidgetTester tester, Finder finder) async {
@@ -36,6 +45,15 @@ void main() {
     await tap(tester, find.byTooltip('Usar modo claro'));
     expect(background(tester), AppColors.white);
     expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.dark);
+  });
+
+  testWidgets('Android opens the app with the same colors', (tester) async {
+    final device = FakeDevice();
+    await open(tester, device: device);
+    expect(device.openingTheme, 'system');
+
+    await tap(tester, find.byTooltip('Usar modo oscuro'));
+    expect(device.openingTheme, 'dark');
   });
 
   testWidgets('the button is in every tab', (tester) async {
