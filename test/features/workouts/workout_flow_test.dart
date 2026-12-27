@@ -73,10 +73,14 @@ void main() {
   }
 
   final lastLegs = (3, _legs, [_squat(1, 40), _squat(2, 40)]);
+  final legsBefore = (7, _legs, [_squat(1, 40), _squat(2, 40)]);
 
   /// Starts the legs routine, which was also the last one that was done.
-  Future<void> startLegs(WidgetTester tester) async {
-    await prepare(tester, done: [lastLegs]);
+  Future<void> startLegs(
+    WidgetTester tester, {
+    List<(int, Routine, List<WorkoutSet>)>? done,
+  }) async {
+    await prepare(tester, done: done ?? [lastLegs]);
     await open(tester);
     await tap(tester, find.text('Pierna'));
     await tap(tester, find.text('Empezar'));
@@ -163,6 +167,46 @@ void main() {
 
     expect(find.text('Te toca'), findsOneWidget);
     expect(await saved(tester), isEmpty);
+  });
+
+  testWidgets('goes up when the user wants to', (tester) async {
+    await startLegs(tester, done: [legsBefore, lastLegs]);
+    expect(find.text('40 kg · 2 series de 8'), findsOneWidget);
+    await tap(tester, find.text('Subir a 42,5 kg'));
+    expect(find.text('42,5 kg · 2 series de 8'), findsOneWidget);
+
+    // It is still there after leaving, for when everything is marked at the end.
+    await tap(tester, find.byType(BackButton));
+    await tap(tester, find.text('Continuar'));
+    expect(find.text('42,5 kg · 2 series de 8'), findsOneWidget);
+    await tap(tester, find.text('Terminar entrenamiento'));
+    await tap(tester, find.text('Sí, marcar'));
+
+    expect((await saved(tester)).first.setsOf('Barbell_Squat'), [
+      _squat(1, 42.5),
+      _squat(2, 42.5),
+    ]);
+  });
+
+  testWidgets('keeps the weight when the option is ignored or undone', (
+    tester,
+  ) async {
+    await startLegs(tester, done: [legsBefore, lastLegs]);
+    await tap(tester, find.text('Subir a 42,5 kg'));
+    await tap(tester, find.text('Subir a 42,5 kg'));
+    await tap(tester, find.byTooltip('Marcar Sentadilla'));
+
+    expect(find.text('Subir a 42,5 kg'), findsNothing);
+    expect((await saved(tester)).first.setsOf('Barbell_Squat'), [
+      _squat(1, 40),
+      _squat(2, 40),
+    ]);
+  });
+
+  testWidgets('does not offer more weight after only one time', (tester) async {
+    await startLegs(tester);
+
+    expect(find.textContaining('Subir a'), findsNothing);
   });
 
   testWidgets('writes down sets that were different', (tester) async {
@@ -296,7 +340,7 @@ void main() {
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
         }
 
-        await startLegs(tester);
+        await startLegs(tester, done: [legsBefore, lastLegs]);
         await check('nothing done');
         await tap(tester, find.byTooltip('Marcar Sentadilla'));
         await check('workout');
