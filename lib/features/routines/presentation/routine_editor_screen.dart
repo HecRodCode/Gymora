@@ -122,7 +122,7 @@ class _EditorState extends ConsumerState<_Editor> {
     );
     if (!confirmed || !mounted) return;
     final repository = ref.read(routineRepositoryProvider);
-    context.go(AppRoutes.calendar);
+    context.go(AppRoutes.tabOf(GoRouterState.of(context).matchedLocation));
     await repository?.delete(_original!.id);
   }
 

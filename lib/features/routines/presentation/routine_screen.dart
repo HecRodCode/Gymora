@@ -12,9 +12,12 @@ import 'routine_text.dart';
 
 /// What to do in one routine. Every exercise opens its guide.
 class RoutineScreen extends ConsumerWidget {
-  const RoutineScreen({super.key, required this.id});
+  const RoutineScreen({super.key, required this.id, this.action});
 
   final String id;
+
+  /// Such as a button to start it.
+  final Widget? action;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -28,7 +31,11 @@ class RoutineScreen extends ConsumerWidget {
             IconButton(
               tooltip: 'Editar rutina',
               icon: const Icon(Icons.edit_outlined),
-              onPressed: () => context.go(AppRoutes.editRoutineFor(id)),
+              onPressed: () => context.go(
+                AppRoutes.editRoutineFor(
+                  GoRouterState.of(context).matchedLocation,
+                ),
+              ),
             ),
           const SizedBox(width: 8),
         ],
@@ -40,7 +47,7 @@ class RoutineScreen extends ConsumerWidget {
           padding: EdgeInsets.all(20),
           child: EmptyState(
             title: 'Rutina no encontrada',
-            message: 'Vuelve a Calendario para ver las que tienes.',
+            message: 'En Calendario están las que tienes.',
           ),
         ),
       },
@@ -68,6 +75,10 @@ class RoutineScreen extends ConsumerWidget {
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
+              if (action case final action?) ...[
+                const SizedBox(height: 16),
+                action,
+              ],
             ],
           ),
         ),
@@ -83,7 +94,10 @@ class RoutineScreen extends ConsumerWidget {
           RoutineExerciseTile(
             exercise: exercise,
             onTap: () => context.go(
-              AppRoutes.routineExerciseFor(routine.id, exercise.exerciseId),
+              AppRoutes.exerciseIn(
+                GoRouterState.of(context).matchedLocation,
+                exercise.exerciseId,
+              ),
             ),
           ),
       ],

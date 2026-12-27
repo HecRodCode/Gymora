@@ -143,7 +143,7 @@ class _WorkoutState extends ConsumerState<_Workout> {
   }
 
   void _showGuide(WorkoutItem item) => context.go(
-    AppRoutes.workoutExerciseFor(
+    AppRoutes.exerciseIn(
       GoRouterState.of(context).matchedLocation,
       item.exerciseId,
     ),

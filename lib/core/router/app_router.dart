@@ -14,6 +14,7 @@ import '../../features/routines/presentation/plans_screen.dart';
 import '../../features/routines/presentation/routine_editor_screen.dart';
 import '../../features/routines/presentation/routine_screen.dart';
 import '../../features/today/today_screen.dart';
+import '../../features/workouts/presentation/start_workout_button.dart';
 import '../../features/workouts/presentation/workout_screen.dart';
 import '../widgets/app_shell.dart';
 import 'app_routes.dart';
@@ -32,8 +33,30 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     builder: (context, state) => WorkoutScreen(id: state.pathParameters['id']!),
     routes: [
       GoRoute(
-        path: AppRoutes.workoutExercise,
+        path: AppRoutes.nestedExercise,
         parentNavigatorKey: rootNavigator,
+        builder: (context, state) =>
+            ExerciseScreen(id: state.pathParameters['exerciseId']!),
+      ),
+    ],
+  );
+
+  // From today it can also be started.
+  GoRoute routine({Widget Function(String id)? action}) => GoRoute(
+    path: AppRoutes.routine,
+    builder: (context, state) {
+      final id = state.pathParameters['id']!;
+      return RoutineScreen(id: id, action: action?.call(id));
+    },
+    routes: [
+      GoRoute(
+        path: AppRoutes.editRoutine,
+        parentNavigatorKey: rootNavigator,
+        builder: (context, state) =>
+            RoutineEditorScreen(id: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: AppRoutes.nestedExercise,
         builder: (context, state) =>
             ExerciseScreen(id: state.pathParameters['exerciseId']!),
       ),
@@ -74,7 +97,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.today,
                 builder: (context, state) => const TodayScreen(),
-                routes: [workout()],
+                routes: [
+                  workout(),
+                  routine(action: (id) => StartWorkoutButton(routineId: id)),
+                ],
               ),
             ],
           ),
@@ -99,25 +125,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     parentNavigatorKey: rootNavigator,
                     builder: (context, state) => const RoutineEditorScreen(),
                   ),
-                  GoRoute(
-                    path: AppRoutes.routine,
-                    builder: (context, state) =>
-                        RoutineScreen(id: state.pathParameters['id']!),
-                    routes: [
-                      GoRoute(
-                        path: AppRoutes.editRoutine,
-                        parentNavigatorKey: rootNavigator,
-                        builder: (context, state) =>
-                            RoutineEditorScreen(id: state.pathParameters['id']),
-                      ),
-                      GoRoute(
-                        path: AppRoutes.routineExercise,
-                        builder: (context, state) => ExerciseScreen(
-                          id: state.pathParameters['exerciseId']!,
-                        ),
-                      ),
-                    ],
-                  ),
+                  routine(),
                 ],
               ),
             ],

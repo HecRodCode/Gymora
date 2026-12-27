@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/widgets/done_mark.dart';
 import '../../routines/domain/routine.dart';
 import '../../routines/presentation/routine_text.dart';
+import '../../routines/presentation/with_muscles.dart';
 import '../domain/workout.dart';
 import '../domain/workout_item.dart';
 import 'workout_text.dart';
@@ -40,27 +41,31 @@ class WorkoutSummaryCard extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(label, style: theme.textTheme.bodyMedium),
-                    Text(
-                      routine?.name ?? 'Entrenamiento',
-                      style: theme.textTheme.headlineSmall,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      [
-                        exerciseCount(done),
-                        setCount(workout.sets.length),
-                        if (workout.duration case final duration?)
-                          ?durationText(duration),
-                      ].join(' · '),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                child: WithMuscles(
+                  routine,
+                  isBelow: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label, style: theme.textTheme.bodyMedium),
+                      Text(
+                        routine?.name ?? 'Entrenamiento',
+                        style: theme.textTheme.headlineSmall,
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 4),
+                      Text(
+                        [
+                          exerciseCount(done),
+                          setCount(workout.sets.length),
+                          if (workout.duration case final duration?)
+                            ?durationText(duration),
+                        ].join(' · '),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
