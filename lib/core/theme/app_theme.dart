@@ -142,6 +142,9 @@ abstract final class AppTheme {
         ),
       ),
       dialogTheme: DialogThemeData(backgroundColor: colors.surfaceContainer),
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: colors.surfaceContainer,
+      ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colors.surfaceContainer,
       ),
