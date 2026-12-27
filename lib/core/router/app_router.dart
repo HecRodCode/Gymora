@@ -9,6 +9,8 @@ import '../../features/calendar/calendar_screen.dart';
 import '../../features/calendar/presentation/week_plan_screen.dart';
 import '../../features/exercises/presentation/exercise_screen.dart';
 import '../../features/exercises/presentation/exercises_screen.dart';
+import '../../features/progress/presentation/exercise_progress_screen.dart';
+import '../../features/progress/presentation/weights_screen.dart';
 import '../../features/progress/progress_screen.dart';
 import '../../features/routines/presentation/plans_screen.dart';
 import '../../features/routines/presentation/routine_editor_screen.dart';
@@ -135,6 +137,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.progress,
                 builder: (context, state) => const ProgressScreen(),
+                routes: [
+                  GoRoute(
+                    path: AppRoutes.weight,
+                    builder: (context, state) => const WeightsScreen(),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.nestedExercise,
+                    builder: (context, state) => ExerciseProgressScreen(
+                      id: state.pathParameters['exerciseId']!,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

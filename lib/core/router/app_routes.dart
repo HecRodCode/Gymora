@@ -13,6 +13,7 @@ abstract final class AppRoutes {
   static const newRoutine = 'routines/new';
   static const routine = 'routines/:id';
   static const editRoutine = 'edit';
+  static const weight = 'weight';
 
   static String verifyCodeFor(String email) =>
       Uri(path: verifyCode, queryParameters: {'email': email}).toString();
@@ -24,13 +25,14 @@ abstract final class AppRoutes {
 
   static String calendarWorkoutFor(String id) => '$calendar/workout/$id';
 
-  /// The guide of an exercise over [parent], the location of a workout or of a
-  /// routine.
+  /// An exercise over [parent]: its guide in a workout or a routine, and how it
+  /// goes in [progress].
   static String exerciseIn(String parent, String exerciseId) =>
       '$parent/exercises/${Uri.encodeComponent(exerciseId)}';
 
   static const weekPlan = '$calendar/$week';
   static const plans = '$calendar/$plan';
+  static const weights = '$progress/$weight';
   static const createRoutine = '$calendar/$newRoutine';
 
   /// [tab] is the one that opens it: [today] or [calendar].
