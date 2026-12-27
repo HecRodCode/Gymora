@@ -12,6 +12,13 @@ WorkoutSet squat(int number, double weightKg, {int reps = 8}) => WorkoutSet(
   weightKg: weightKg,
 );
 
+const curl = WorkoutSet(
+  exerciseId: 'Barbell_Curl',
+  number: 1,
+  reps: 10,
+  weightKg: 20,
+);
+
 void main() {
   late AppDatabase database;
   late WorkoutRepository repository;
@@ -28,12 +35,14 @@ void main() {
 
   test('records a workout from start to finish', () async {
     final id = await repository.start(routineId: 'r1');
-    await repository.saveSet(id, squat(2, 42.5));
-    await repository.saveSet(id, squat(1, 40));
+    await repository.saveSets(id, 'Barbell_Squat', [
+      squat(1, 40),
+      squat(2, 42.5),
+    ]);
     expect((await saved(id))!.isActive(now), isTrue);
 
     now = now.add(const Duration(minutes: 50));
-    await repository.finish(id);
+    await repository.finish((await saved(id))!);
 
     final workout = (await saved(id))!;
     expect(workout.routineId, 'r1');
@@ -43,15 +52,51 @@ void main() {
     expect(workout.sets, [squat(1, 40), squat(2, 42.5)]);
   });
 
-  test('keeps a single row for each set number', () async {
+  test('replaces the sets and keeps a row for each number', () async {
     final id = await repository.start(routineId: null);
-    await repository.saveSet(id, squat(1, 40));
-    await repository.removeSet(id, squat(1, 40));
-    expect((await saved(id))!.sets, isEmpty);
+    Future<void> save(List<WorkoutSet> sets) =>
+        repository.saveSets(id, 'Barbell_Squat', sets);
+    await repository.saveSets(id, 'Barbell_Curl', [curl]);
+    await save([squat(1, 40), squat(2, 40), squat(3, 40)]);
+    await save([squat(1, 45), squat(2, 45)]);
+    expect((await saved(id))!.setsOf('Barbell_Squat'), [
+      squat(1, 45),
+      squat(2, 45),
+    ]);
 
-    await repository.saveSet(id, squat(1, 45));
-    expect((await saved(id))!.sets, [squat(1, 45)]);
-    expect(await database.select(database.workoutSets).get(), hasLength(1));
+    await save([]);
+    expect((await saved(id))!.sets, [curl]);
+
+    await save([squat(1, 50), squat(2, 50), squat(3, 50)]);
+    expect((await saved(id))!.setsOf('Barbell_Squat'), hasLength(3));
+    expect(await database.select(database.workoutSets).get(), hasLength(4));
+  });
+
+  test('records a day that was forgotten', () async {
+    final day = DateTime(2026, 12, 21);
+    final id = await repository.start(routineId: 'r1', day: day);
+    await repository.saveSets(id, 'Barbell_Squat', [squat(1, 40)]);
+    await repository.finish((await saved(id))!);
+
+    final workout = (await saved(id))!;
+    expect(workout.day, day);
+    expect(workout.isActive(now), isFalse);
+    expect(workout.duration, Duration.zero);
+  });
+
+  test('finds the workouts of a month', () async {
+    for (final day in [
+      DateTime(2026, 11, 30),
+      DateTime(2026, 12),
+      DateTime(2026, 12, 31),
+      DateTime(2027),
+    ]) {
+      await repository.start(routineId: null, day: day);
+    }
+    final december = await repository
+        .watchBetween(DateTime(2026, 12), DateTime(2026, 12, 31))
+        .first;
+    expect(december.map((workout) => workout.day.day), [31, 1]);
   });
 
   test('a late workout stays on the day it started', () async {
@@ -67,7 +112,7 @@ void main() {
 
   test('deletes a workout with its sets', () async {
     final id = await repository.start(routineId: null);
-    await repository.saveSet(id, squat(1, 40));
+    await repository.saveSets(id, 'Barbell_Squat', [squat(1, 40)]);
     await repository.delete(id);
 
     expect(await saved(id), isNull);
@@ -80,18 +125,15 @@ void main() {
     Future<String> workout(int day, List<WorkoutSet> sets) async {
       now = DateTime(2026, 12, day, 18);
       final id = await repository.start(routineId: null);
-      for (final set in sets) {
-        await repository.saveSet(id, set);
+      for (final exercise in {for (final set in sets) set.exerciseId}) {
+        await repository.saveSets(id, exercise, [
+          for (final set in sets)
+            if (set.exerciseId == exercise) set,
+        ]);
       }
       return id;
     }
 
-    const curl = WorkoutSet(
-      exerciseId: 'Barbell_Curl',
-      number: 1,
-      reps: 10,
-      weightKg: 20,
-    );
     await workout(1, [squat(1, 30), squat(2, 30), curl]);
     await workout(5, [squat(1, 40), squat(2, 45)]);
     final deleted = await workout(8, [squat(1, 90)]);
