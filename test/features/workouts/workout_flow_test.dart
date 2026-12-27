@@ -297,6 +297,7 @@ void main() {
         }
 
         await startLegs(tester);
+        await check('nothing done');
         await tap(tester, find.byTooltip('Marcar Sentadilla'));
         await check('workout');
         await tap(tester, find.text('Sentadilla'));

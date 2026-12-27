@@ -21,6 +21,9 @@ import 'package:gymora/features/reminders/presentation/reminder_providers.dart';
 import 'package:gymora/features/routines/data/routine_plan_loader.dart';
 import 'package:gymora/features/routines/domain/routine_plan.dart';
 import 'package:gymora/features/routines/presentation/routine_providers.dart';
+import 'package:gymora/features/warm_up/data/warm_up_loader.dart';
+import 'package:gymora/features/warm_up/domain/warm_up.dart';
+import 'package:gymora/features/warm_up/presentation/warm_up_providers.dart';
 
 import 'fake_auth_repository.dart';
 import 'fake_device.dart';
@@ -38,6 +41,8 @@ final ExerciseCatalog testCatalog = parseExerciseCatalog([
 final List<RoutinePlan> testPlans = parseRoutinePlans(
   File(routinePlansFile).readAsStringSync(),
 );
+
+final WarmUp testWarmUp = parseWarmUp(File(warmUpFile).readAsStringSync());
 
 /// Runs the whole app on a small phone screen. The user already said no to the
 /// [reminders], unless others are given.
@@ -69,6 +74,7 @@ Future<void> pumpApp(
         authRepositoryProvider.overrideWithValue(auth),
         exerciseCatalogProvider.overrideWith((ref) => testCatalog),
         routinePlansProvider.overrideWith((ref) => testPlans),
+        warmUpProvider.overrideWith((ref) => testWarmUp),
         databaseProvider.overrideWith(
           (ref) => ref.watch(currentUserProvider) == null ? null : data,
         ),
