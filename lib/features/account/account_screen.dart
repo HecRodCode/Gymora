@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/router/app_routes.dart';
 import '../../core/sync/sync_providers.dart';
+import '../../core/theme/theme_mode_provider.dart';
+import '../../core/widgets/settings_group.dart';
 import '../../core/widgets/tab_page.dart';
-import '../../core/widgets/theme_button.dart';
+import '../../core/widgets/theme_sheet.dart';
 import '../auth/presentation/auth_providers.dart';
 import '../reminders/presentation/reminder_providers.dart';
 
@@ -15,42 +17,85 @@ class AccountScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final areRemindersOn = ref.watch(
       reminderSettingsProvider.select((settings) => settings.isOn ?? false),
     );
 
     return TabPage(
       title: 'Tu cuenta',
-      subtitle: ref.watch(currentUserProvider)?.email,
       children: [
-        Text('Colores', style: theme.textTheme.headlineSmall),
-        const SizedBox(height: 8),
-        const ThemePicker(),
-        const SizedBox(height: 24),
-        Material(
-          color: theme.colorScheme.surfaceContainer,
-          borderRadius: BorderRadius.circular(16),
-          clipBehavior: Clip.antiAlias,
-          child: ListTile(
-            leading: const Icon(Icons.notifications_outlined),
-            title: const Text('Avisos'),
-            subtitle: Text(areRemindersOn ? 'Encendidos' : 'Apagados'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.go(AppRoutes.reminders),
-          ),
+        const _Profile(),
+        SettingsGroup(
+          title: 'Ajustes',
+          children: [
+            SettingTile(
+              icon: Icons.contrast,
+              title: 'Tema',
+              value: themeModeName(ref.watch(themeModeProvider)),
+              onTap: () => ThemeSheet.open(context),
+            ),
+            SettingTile(
+              icon: Icons.notifications_outlined,
+              title: 'Avisos',
+              value: areRemindersOn ? 'Encendidos' : 'Apagados',
+              trailing: SettingTile.opensScreen,
+              onTap: () => context.go(AppRoutes.reminders),
+            ),
+          ],
         ),
         const SizedBox(height: 24),
         OutlinedButton(
           onPressed: () => ref.read(authRepositoryProvider).signOut(),
           child: const Text('Cerrar sesión'),
         ),
-        const SizedBox(height: 12),
-        Text(
-          ref.watch(syncProvider).message,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+      ],
+    );
+  }
+}
+
+/// Who is signed in and whether everything is saved.
+class _Profile extends ConsumerWidget {
+  const _Profile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final email = ref.watch(currentUserProvider)?.email ?? '';
+    return Row(
+      children: [
+        ExcludeSemantics(
+          child: CircleAvatar(
+            radius: 26,
+            backgroundColor: colors.primary,
+            foregroundColor: colors.onPrimary,
+            child: Text(
+              email.isEmpty ? '' : email[0].toUpperCase(),
+              textScaler: TextScaler.noScaling,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                color: colors.onPrimary,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                email,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                ref.watch(syncProvider).message,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ],
           ),
         ),
       ],
