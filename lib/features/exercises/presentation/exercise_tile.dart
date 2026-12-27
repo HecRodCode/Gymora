@@ -1,20 +1,30 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../domain/exercise.dart';
+import '../domain/exercise_family.dart';
 import 'exercise_illustration.dart';
 
 class ExerciseTile extends StatelessWidget {
-  const ExerciseTile({super.key, required this.exercise, required this.onTap});
+  const ExerciseTile({
+    super.key,
+    required this.family,
+    required this.method,
+    required this.onTap,
+  });
 
   static const _thumbnail = 68.0;
 
-  final Exercise exercise;
+  final ExerciseFamily family;
+
+  /// The method whose picture is shown.
+  final ExerciseMethod method;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final exercise = method.exercise;
     final muscles = exercise.primaryMuscles.map((m) => m.label).join(', ');
+    final methods = family.methods.map((m) => m.label).join(' · ');
 
     return InkWell(
       onTap: onTap,
@@ -34,7 +44,7 @@ class ExerciseTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    exercise.name,
+                    family.name,
                     style: theme.textTheme.bodyLarge?.copyWith(
                       fontWeight: FontWeight.w600,
                       height: 1.25,
@@ -42,7 +52,13 @@ class ExerciseTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '$muscles · ${exercise.equipment.label}',
+                    muscles,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  Text(
+                    methods,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),

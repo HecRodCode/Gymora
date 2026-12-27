@@ -3,9 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/router/app_routes.dart';
+import '../../../core/widgets/app_shell.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/tab_page.dart';
-import '../domain/exercise.dart';
+import '../domain/exercise_catalog.dart';
+import '../domain/exercise_family.dart';
 import '../domain/muscle.dart';
 import 'exercise_providers.dart';
 import 'exercise_tile.dart';
@@ -68,7 +70,9 @@ class _ExercisesScreenState extends ConsumerState<ExercisesScreen> {
               ),
             ],
           },
-          const SliverPadding(padding: EdgeInsets.only(bottom: 32)),
+          SliverPadding(
+            padding: EdgeInsets.only(bottom: AppShell.endSpaceOf(context)),
+          ),
         ],
       ),
     );
@@ -91,10 +95,12 @@ class _ExercisesScreenState extends ConsumerState<ExercisesScreen> {
     ),
   );
 
-  List<Widget> _results(List<Exercise> catalog) {
-    final found = catalog
-        .where((e) => e.matches(query: _search.text, group: _group))
-        .toList();
+  List<Widget> _results(ExerciseCatalog catalog) {
+    final found = [
+      for (final family in catalog.families)
+        if (family.find(query: _search.text, group: _group) case final method?)
+          (family, method),
+    ];
     if (found.isEmpty) {
       return [
         _message(
@@ -103,15 +109,18 @@ class _ExercisesScreenState extends ConsumerState<ExercisesScreen> {
         ),
       ];
     }
-    final guided = found.where((e) => e.hasGuide).toList();
-    final others = found.where((e) => !e.hasGuide).toList();
+    final guided = found.where((f) => f.$1.hasGuide).toList();
+    final others = found.where((f) => !f.$1.hasGuide).toList();
     return [
       if (guided.isNotEmpty) ..._section('Con guía en español', guided),
       if (others.isNotEmpty) ..._section('Más ejercicios, en inglés', others),
     ];
   }
 
-  List<Widget> _section(String title, List<Exercise> exercises) => [
+  List<Widget> _section(
+    String title,
+    List<(ExerciseFamily, ExerciseMethod)> results,
+  ) => [
     SliverPadding(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 4),
       sliver: SliverToBoxAdapter(
@@ -122,11 +131,15 @@ class _ExercisesScreenState extends ConsumerState<ExercisesScreen> {
       ),
     ),
     SliverList.builder(
-      itemCount: exercises.length,
-      itemBuilder: (context, index) => ExerciseTile(
-        exercise: exercises[index],
-        onTap: () => context.go(AppRoutes.exerciseFor(exercises[index].id)),
-      ),
+      itemCount: results.length,
+      itemBuilder: (context, index) {
+        final (family, method) = results[index];
+        return ExerciseTile(
+          family: family,
+          method: method,
+          onTap: () => context.go(AppRoutes.exerciseFor(method.exercise.id)),
+        );
+      },
     ),
   ];
 
