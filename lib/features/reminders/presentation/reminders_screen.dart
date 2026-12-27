@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/settings_group.dart';
 import '../../calendar/presentation/day_text.dart';
 import '../domain/plan_reminders.dart';
 import '../domain/reminder.dart';
@@ -41,7 +42,7 @@ class RemindersScreen extends ConsumerWidget {
           24 + MediaQuery.paddingOf(context).bottom,
         ),
         children: [
-          _Group(
+          SettingsGroup(
             children: [
               SwitchListTile(
                 title: const Text('Recibir avisos'),
@@ -60,7 +61,7 @@ class RemindersScreen extends ConsumerWidget {
             const _Blocked(),
           ],
           if (isOn) ...[
-            _Group(
+            SettingsGroup(
               title: 'Gym',
               children: [
                 _TimeTile(
@@ -83,7 +84,7 @@ class RemindersScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            _Group(
+            SettingsGroup(
               title: 'Peso',
               children: [
                 reminder(ReminderKind.weight, 'Pesarte', 'Una vez por semana.'),
@@ -100,7 +101,7 @@ class RemindersScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            _Group(
+            SettingsGroup(
               title: 'Fotos',
               children: [
                 reminder(
@@ -124,7 +125,7 @@ class RemindersScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            _Group(
+            SettingsGroup(
               title: 'Semana',
               children: [
                 reminder(
@@ -190,37 +191,6 @@ class _Blocked extends ConsumerWidget {
   }
 }
 
-class _Group extends StatelessWidget {
-  const _Group({this.title, required this.children});
-
-  final String? title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (title case final title?)
-          Padding(
-            padding: const EdgeInsets.only(top: 24, bottom: 12),
-            child: Semantics(
-              header: true,
-              child: Text(title, style: theme.textTheme.headlineSmall),
-            ),
-          ),
-        Material(
-          color: theme.colorScheme.surfaceContainer,
-          borderRadius: BorderRadius.circular(16),
-          clipBehavior: Clip.antiAlias,
-          child: Column(children: children),
-        ),
-      ],
-    );
-  }
-}
-
 class _TimeTile extends StatelessWidget {
   const _TimeTile({
     required this.title,
@@ -251,15 +221,15 @@ class _TimeTile extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => _ValueTile(
+  Widget build(BuildContext context) => SettingTile(
     title: title,
     value: switch (minute) {
       final minute? => _timeText(context, minute),
       null => automatic,
     },
     onTap: () => _choose(context),
-    action: minute == null || onReset == null
-        ? null
+    trailing: minute == null || onReset == null
+        ? const Icon(Icons.expand_more)
         : IconButton(
             tooltip: 'Usar la hora de las anteriores',
             onPressed: onReset,
@@ -295,46 +265,9 @@ class _WeekdayTile extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => _ValueTile(
+  Widget build(BuildContext context) => SettingTile(
     title: 'Día',
     value: weekdayTitle(weekday),
     onTap: () => _choose(context),
   );
-}
-
-/// Something with a value that can be changed by touching it.
-class _ValueTile extends StatelessWidget {
-  const _ValueTile({
-    required this.title,
-    required this.value,
-    required this.onTap,
-    this.action,
-  });
-
-  final String title;
-  final String value;
-  final VoidCallback onTap;
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return ListTile(
-      onTap: onTap,
-      title: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        spacing: 16,
-        children: [
-          Text(title),
-          Text(
-            value,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-      trailing: action ?? const Icon(Icons.expand_more),
-    );
-  }
 }
