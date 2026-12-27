@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/router/app_router.dart';
+import 'core/sync/sync_providers.dart';
 import 'core/theme/app_theme.dart';
 
 class GymoraApp extends ConsumerWidget {
@@ -9,6 +10,9 @@ class GymoraApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Keeps the sync running while the app is open.
+    ref.listen(syncProvider, (_, _) {});
+
     return MaterialApp.router(
       title: 'Gymora',
       debugShowCheckedModeBanner: false,

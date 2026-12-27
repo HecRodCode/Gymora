@@ -6,6 +6,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'core/config/env.dart';
+import 'core/sync/supabase_remote_tables.dart';
+import 'core/sync/sync_providers.dart';
 import 'features/auth/data/supabase_auth_repository.dart';
 import 'features/auth/presentation/auth_providers.dart';
 
@@ -27,6 +29,9 @@ Future<void> main() async {
             Supabase.instance.client.auth,
             googleWebClientId: Env.googleWebClientId,
           ),
+        ),
+        remoteTablesProvider.overrideWithValue(
+          SupabaseRemoteTables(Supabase.instance.client),
         ),
       ],
       child: const GymoraApp(),
