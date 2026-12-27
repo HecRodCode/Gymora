@@ -16,7 +16,8 @@ class CalendarScreen extends StatelessWidget {
         SizedBox(height: 24),
         EmptyState(
           title: 'Semana sin planear',
-          message: 'Aquí vas a planear tus 4 días y ver cuáles cumpliste.',
+          message:
+              'Aquí vas a planear tus entrenamientos y ver cuáles cumpliste.',
         ),
       ],
     );

@@ -8,7 +8,6 @@ import '../../../core/widgets/empty_state.dart';
 import '../../exercises/presentation/exercise_illustration.dart';
 import '../../exercises/presentation/exercise_providers.dart';
 import '../domain/routine.dart';
-import '../domain/starter_plan.dart';
 import 'routine_providers.dart';
 import 'routine_text.dart';
 
@@ -40,6 +39,11 @@ class RoutinesSection extends ConsumerWidget {
               const SizedBox(height: 12),
             ],
             const _CreateButton(),
+            const SizedBox(height: 4),
+            TextButton(
+              onPressed: () => context.go(AppRoutes.plans),
+              child: const Text('Ver planes'),
+            ),
           ],
           AsyncValue(hasValue: true) when !isLoading => const [
             _FirstRoutines(),
@@ -73,38 +77,28 @@ class _CreateButton extends StatelessWidget {
   );
 }
 
-class _FirstRoutines extends ConsumerStatefulWidget {
+class _FirstRoutines extends StatelessWidget {
   const _FirstRoutines();
 
   @override
-  ConsumerState<_FirstRoutines> createState() => _FirstRoutinesState();
-}
-
-class _FirstRoutinesState extends ConsumerState<_FirstRoutines> {
-  // Created once so that a double tap does not save it twice.
-  final _plan = createStarterPlan();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const EmptyState(
-          title: 'Empieza con un plan',
-          message:
-              'Son 4 días para principiantes. Después puedes cambiar los '
-              'ejercicios, las series y las repeticiones.',
-        ),
-        const SizedBox(height: 12),
-        FilledButton(
-          onPressed: () => ref.read(routineRepositoryProvider)?.save(_plan),
-          child: const Text('Usar el plan de 4 días'),
-        ),
-        const SizedBox(height: 12),
-        const _CreateButton(),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const EmptyState(
+        title: 'Aún no tienes rutinas',
+        message:
+            'Empieza con un plan o crea una a tu gusto. Después puedes '
+            'cambiar todo.',
+      ),
+      const SizedBox(height: 12),
+      FilledButton(
+        onPressed: () => context.go(AppRoutes.plans),
+        child: const Text('Elegir un plan'),
+      ),
+      const SizedBox(height: 12),
+      const _CreateButton(),
+    ],
+  );
 }
 
 class _RoutineCard extends ConsumerWidget {

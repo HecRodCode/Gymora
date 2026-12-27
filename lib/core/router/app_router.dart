@@ -9,6 +9,7 @@ import '../../features/calendar/calendar_screen.dart';
 import '../../features/exercises/presentation/exercise_screen.dart';
 import '../../features/exercises/presentation/exercises_screen.dart';
 import '../../features/progress/progress_screen.dart';
+import '../../features/routines/presentation/plans_screen.dart';
 import '../../features/routines/presentation/routine_editor_screen.dart';
 import '../../features/routines/presentation/routine_screen.dart';
 import '../../features/today/today_screen.dart';
@@ -65,6 +66,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.calendar,
                 builder: (context, state) => const CalendarScreen(),
                 routes: [
+                  GoRoute(
+                    path: AppRoutes.plan,
+                    builder: (context, state) => const PlansScreen(),
+                  ),
                   GoRoute(
                     path: AppRoutes.newRoutine,
                     parentNavigatorKey: rootNavigator,
