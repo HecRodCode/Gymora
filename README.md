@@ -132,9 +132,9 @@ Está lista cuando se pueda:
 - [x] Planear la semana.
 - [x] Crear rutinas y ver cómo se hace cada ejercicio.
 - [x] Registrar un entrenamiento completo.
-- [ ] Anotar el peso corporal.
+- [x] Anotar el peso corporal.
 - [ ] Subir las fotos del mes.
-- [ ] Ver las gráficas.
+- [x] Ver las gráficas.
 
 ## Para después
 
