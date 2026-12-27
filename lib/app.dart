@@ -4,14 +4,25 @@ import 'package:material_ui/material_ui.dart';
 import 'core/router/app_router.dart';
 import 'core/sync/sync_providers.dart';
 import 'core/theme/app_theme.dart';
+import 'features/reminders/presentation/reminder_providers.dart';
+
+/// Goes to the screen of each reminder that is touched.
+final _openedReminderProvider = Provider<void>((ref) {
+  final router = ref.watch(appRouterProvider);
+  final opened = ref.watch(phoneNotificationsProvider).opened.listen(router.go);
+  ref.onDispose(opened.cancel);
+});
 
 class GymoraApp extends ConsumerWidget {
   const GymoraApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Keeps the sync running while the app is open.
-    ref.listen(syncProvider, (_, _) {});
+    // Keeps them running while the app is open.
+    ref
+      ..listen(syncProvider, (_, _) {})
+      ..listen(reminderSchedulerProvider, (_, _) {})
+      ..listen(_openedReminderProvider, (_, _) {});
 
     return MaterialApp.router(
       title: 'Gymora',
