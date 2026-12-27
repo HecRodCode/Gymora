@@ -156,6 +156,8 @@ abstract final class AppTheme {
           textStyle: buttonText,
         ),
       ),
+      // The check mark already stands out.
+      listTileTheme: ListTileThemeData(selectedColor: colors.onSurface),
       dialogTheme: DialogThemeData(
         backgroundColor: colors.surfaceContainerHigh,
       ),
