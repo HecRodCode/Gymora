@@ -25,6 +25,7 @@ import '../../features/routines/presentation/routine_screen.dart';
 import '../../features/today/today_screen.dart';
 import '../../features/warm_up/presentation/warm_up_screen.dart';
 import '../../features/workouts/presentation/start_workout_button.dart';
+import '../../features/workouts/presentation/training_settings_screen.dart';
 import '../../features/workouts/presentation/workout_screen.dart';
 import '../widgets/app_shell.dart';
 import 'app_routes.dart';
@@ -224,6 +225,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: AppRoutes.reminder,
                     parentNavigatorKey: rootNavigator,
                     builder: (context, state) => const RemindersScreen(),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.training,
+                    parentNavigatorKey: rootNavigator,
+                    builder: (context, state) => const TrainingSettingsScreen(),
                   ),
                 ],
               ),

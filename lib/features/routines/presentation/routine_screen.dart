@@ -6,6 +6,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../warm_up/presentation/warm_up_card.dart';
+import '../../workouts/presentation/training_settings_provider.dart';
 import '../domain/routine.dart';
 import 'routine_exercise_tile.dart';
 import 'routine_providers.dart';
@@ -42,7 +43,13 @@ class RoutineScreen extends ConsumerWidget {
         ],
       ),
       body: switch ((routine, routines.isLoading)) {
-        (final routine?, _) => _exercises(context, routine),
+        (final routine?, _) => _exercises(
+          context,
+          routine,
+          showsWarmUp: ref.watch(
+            trainingSettingsProvider.select((s) => s.showsWarmUp),
+          ),
+        ),
         (null, true) => const Center(child: CircularProgressIndicator()),
         _ => const Padding(
           padding: EdgeInsets.all(20),
@@ -55,7 +62,11 @@ class RoutineScreen extends ConsumerWidget {
     );
   }
 
-  Widget _exercises(BuildContext context, Routine routine) {
+  Widget _exercises(
+    BuildContext context,
+    Routine routine, {
+    required bool showsWarmUp,
+  }) {
     final theme = Theme.of(context);
     return ListView(
       padding: EdgeInsets.only(bottom: AppShell.endSpaceOf(context)),
@@ -80,7 +91,7 @@ class RoutineScreen extends ConsumerWidget {
                 const SizedBox(height: 16),
                 action,
               ],
-              if (routine.exercises.isNotEmpty) ...[
+              if (showsWarmUp && routine.exercises.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 WarmUpCard(routine),
               ],

@@ -1,12 +1,10 @@
 import '../../../core/day.dart';
 import '../../exercises/domain/exercise.dart';
 import 'suggestions.dart';
+import 'training_settings.dart';
 import 'weight_steps.dart';
 import 'workout.dart';
 import 'workout_item.dart';
-
-/// How many workouts in a row it takes to reach the goal.
-const _timesInRow = 2;
 
 /// After a longer pause it is better to start with the same weight.
 const _maxPauseDays = 21;
@@ -20,8 +18,11 @@ double? nextWeight(
   /// Newest first.
   required List<ExerciseSession> lastTimes,
   required DateTime day,
+  TrainingSettings settings = const TrainingSettings(),
 }) {
-  if (lastTimes.length < _timesInRow ||
+  final times = settings.timesToIncrease;
+  if (times == TrainingSettings.never ||
+      lastTimes.length < times ||
       lastTimes.first.day.daysUntil(day) > _maxPauseDays) {
     return null;
   }
@@ -30,7 +31,7 @@ double? nextWeight(
     lastTime: lastTimes.first.sets,
     usesBodyWeight: false,
   )!;
-  for (final (day: _, :sets) in lastTimes.take(_timesInRow)) {
+  for (final (day: _, :sets) in lastTimes.take(times)) {
     for (final WorkoutSet(:number, :reps, :weightKg) in goal) {
       final done = sets.where((set) => set.number == number).firstOrNull;
       if (done == null || done.reps < reps || done.weightKg != weightKg) {
@@ -41,9 +42,11 @@ double? nextWeight(
 
   final kg = topWeight(goal);
   if (kg == 0) return null;
+  final equipment = exercise.equipment;
+  final step = settings.stepOf(equipment);
   final next = exercise.isAssisted
       // There the weight helps.
-      ? lessWeight(kg, exercise.equipment)
-      : moreWeight(kg, exercise.equipment);
+      ? lessWeight(kg, equipment, step: step)
+      : moreWeight(kg, equipment, step: step);
   return next == kg ? null : next;
 }

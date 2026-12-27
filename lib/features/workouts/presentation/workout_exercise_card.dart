@@ -20,6 +20,7 @@ class WorkoutExerciseCard extends StatelessWidget {
     required this.sets,
     required this.suggested,
     required this.nextWeight,
+    required this.weightStep,
     required this.onWeight,
     required this.onTypeWeight,
     required this.onEdit,
@@ -40,6 +41,9 @@ class WorkoutExerciseCard extends StatelessWidget {
 
   /// The weight to try, when it is time for it.
   final double? nextWeight;
+
+  /// Kilos that − and + change, or null for the usual ones.
+  final double? weightStep;
   final ValueChanged<double> onWeight;
   final VoidCallback onTypeWeight;
   final VoidCallback onEdit;
@@ -127,6 +131,7 @@ class WorkoutExerciseCard extends StatelessWidget {
                   exercise: exercise,
                   kg: kg,
                   next: nextWeight,
+                  step: weightStep,
                   onChanged: onWeight,
                   onType: onTypeWeight,
                 ),

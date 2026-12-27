@@ -35,7 +35,7 @@ class WorkoutRepository {
   /// it, newest first.
   Stream<Map<String, List<ExerciseSession>>> watchLastTimes(
     String workoutId, {
-    int count = 2,
+    required int count,
   }) => _database
       .customSelect(
         'SELECT * FROM ('

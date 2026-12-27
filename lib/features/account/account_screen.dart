@@ -41,6 +41,12 @@ class AccountScreen extends ConsumerWidget {
               trailing: SettingTile.opensScreen,
               onTap: () => context.go(AppRoutes.reminders),
             ),
+            SettingTile(
+              icon: Icons.fitness_center,
+              title: 'Entrenamiento',
+              trailing: SettingTile.opensScreen,
+              onTap: () => context.go(AppRoutes.trainingSettings),
+            ),
           ],
         ),
         const SizedBox(height: 24),

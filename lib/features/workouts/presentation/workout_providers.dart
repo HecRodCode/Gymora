@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database_provider.dart';
@@ -5,6 +7,7 @@ import '../../../core/files/photo_files_provider.dart';
 import '../data/chosen_weights_store.dart';
 import '../data/workout_repository.dart';
 import '../domain/workout.dart';
+import 'training_settings_provider.dart';
 
 /// Null when nobody is signed in.
 final workoutRepositoryProvider = Provider<WorkoutRepository?>((ref) {
@@ -27,11 +30,16 @@ final workoutProvider = StreamProvider.autoDispose.family<Workout?, String>(
 /// What was lifted in each exercise before the workout with this id, newest
 /// first.
 final lastTimesProvider = StreamProvider.autoDispose
-    .family<Map<String, List<ExerciseSession>>, String>(
-      (ref, id) =>
-          ref.watch(workoutRepositoryProvider)?.watchLastTimes(id) ??
-          Stream.value(const {}),
-    );
+    .family<Map<String, List<ExerciseSession>>, String>((ref, id) {
+      final times = ref.watch(
+        trainingSettingsProvider.select((s) => s.timesToIncrease),
+      );
+      return ref
+              .watch(workoutRepositoryProvider)
+              // At least the last one, which has the weights.
+              ?.watchLastTimes(id, count: math.max(times, 1)) ??
+          Stream.value(const {});
+    });
 
 /// The weights that the user changed in the last workout.
 final chosenWeightsProvider =

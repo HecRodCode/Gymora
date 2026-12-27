@@ -22,6 +22,7 @@ import '../domain/weight_steps.dart';
 import '../domain/workout.dart';
 import '../domain/workout_item.dart';
 import 'sets_sheet.dart';
+import 'training_settings_provider.dart';
 import 'weight_dialog.dart';
 import 'workout_exercise_card.dart';
 import 'workout_providers.dart';
@@ -121,6 +122,7 @@ class _WorkoutState extends ConsumerState<_Workout> {
           exercise: exercise,
           lastTimes: lastTimes,
           day: widget.workout.day,
+          settings: ref.read(trainingSettingsProvider),
         ),
         _ => null,
       };
@@ -139,6 +141,9 @@ class _WorkoutState extends ConsumerState<_Workout> {
         ? suggested
         : setsWithWeight(chosen, item, suggested: suggested);
   }
+
+  double? _stepOf(WorkoutItem item) =>
+      ref.read(trainingSettingsProvider).stepOf(_exerciseOf(item)?.equipment);
 
   void _chooseWeight(WorkoutItem item, double kg) => ref
       .read(chosenWeightsProvider.notifier)
@@ -170,6 +175,7 @@ class _WorkoutState extends ConsumerState<_Workout> {
       context,
       title: _nameOf(item),
       exercise: _exerciseOf(item),
+      weightStep: _stepOf(item),
       item: item,
       initial: done.isEmpty ? _suggestedFor(item) : done,
       lastTime: _lastTimeOf(item),
@@ -296,6 +302,7 @@ class _WorkoutState extends ConsumerState<_Workout> {
     final theme = Theme.of(context);
     final now = DateTime.now();
     ref.watch(chosenWeightsProvider);
+    final settings = ref.watch(trainingSettingsProvider);
     final muted = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
@@ -342,15 +349,20 @@ class _WorkoutState extends ConsumerState<_Workout> {
             if (nextWeights.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
-                'Botón amarillo: ya lo lograste 2 veces seguidas, prueba un '
-                'poco más.',
+                settings.timesToIncrease == 1
+                    ? 'Botón amarillo: ya lo lograste, prueba un poco más.'
+                    : 'Botón amarillo: ya lo lograste '
+                          '${settings.timesToIncrease} veces seguidas, prueba '
+                          'un poco más.',
                 style: muted,
               ),
             ],
             const SizedBox(height: 16),
             // It is late for that on a past day.
             if (widget.routine case final routine?
-                when workout.isActive(now) && routine.exercises.isNotEmpty) ...[
+                when settings.showsWarmUp &&
+                    workout.isActive(now) &&
+                    routine.exercises.isNotEmpty) ...[
               WarmUpCard(routine),
               const SizedBox(height: 12),
             ],
@@ -361,6 +373,7 @@ class _WorkoutState extends ConsumerState<_Workout> {
                 sets: workout.setsOf(item.exerciseId),
                 suggested: _suggestedFor(item),
                 nextWeight: nextWeights[item],
+                weightStep: _stepOf(item),
                 onWeight: (kg) => _chooseWeight(item, kg),
                 onTypeWeight: () => _typeWeight(item),
                 onEdit: () => _edit(item),
