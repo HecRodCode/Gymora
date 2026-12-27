@@ -8,6 +8,8 @@ extension Day on DateTime {
   /// Its Monday.
   DateTime get startOfWeek => plusDays(DateTime.monday - weekday);
 
+  DateTime get startOfMonth => DateTime(year, month);
+
   int daysUntil(DateTime other) => DateTime.utc(
     other.year,
     other.month,
