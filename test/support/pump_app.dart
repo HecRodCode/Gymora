@@ -7,6 +7,7 @@ import 'package:gymora/app.dart';
 import 'package:gymora/core/database/app_database.dart';
 import 'package:gymora/core/database/database_provider.dart';
 import 'package:gymora/core/device.dart';
+import 'package:gymora/core/files/json_file.dart';
 import 'package:gymora/core/files/photo_files_provider.dart';
 import 'package:gymora/core/sync/sync_providers.dart';
 import 'package:gymora/features/auth/presentation/auth_providers.dart';
@@ -15,7 +16,6 @@ import 'package:gymora/features/exercises/domain/exercise_catalog.dart';
 import 'package:gymora/features/exercises/presentation/exercise_providers.dart';
 import 'package:gymora/features/photos/data/photo_camera.dart';
 import 'package:gymora/features/photos/presentation/photo_providers.dart';
-import 'package:gymora/features/reminders/data/reminder_settings_store.dart';
 import 'package:gymora/features/reminders/domain/reminder_settings.dart';
 import 'package:gymora/features/reminders/presentation/reminder_providers.dart';
 import 'package:material_ui/material_ui.dart' show NavigationBar, Tooltip;
@@ -68,7 +68,7 @@ Future<void> pumpApp(
   if (storage == null) {
     addTearDown(() => folder.deleteSync(recursive: true));
   }
-  ReminderSettingsStore(folder).write(reminders);
+  JsonFile(folder, 'reminders.json').write(reminders.toJson());
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
