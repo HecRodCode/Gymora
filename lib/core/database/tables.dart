@@ -66,6 +66,17 @@ class BodyWeights extends Table with SyncedTable {
   RealColumn get weightKg => real()();
 }
 
+/// The picture of each row is a file with its id, see `PhotoFiles`.
+@DataClassName('ProgressPhotoRow')
+class ProgressPhotos extends Table with SyncedTable {
+  /// `front`, `side` or `back`.
+  TextColumn get pose => text()();
+
+  /// Day on the phone, as `yyyy-MM-dd`.
+  TextColumn get takenOn => text()();
+  DateTimeColumn get takenAt => dateTime()();
+}
+
 /// How far each table has been downloaded.
 class SyncCursors extends Table {
   TextColumn get table_ => text().named('table_name')();
