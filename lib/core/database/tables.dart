@@ -59,6 +59,13 @@ class WorkoutSets extends Table with SyncedTable {
   RealColumn get weightKg => real()();
 }
 
+@DataClassName('BodyWeightRow')
+class BodyWeights extends Table with SyncedTable {
+  /// Day on the phone, as `yyyy-MM-dd`.
+  TextColumn get measuredOn => text()();
+  RealColumn get weightKg => real()();
+}
+
 /// How far each table has been downloaded.
 class SyncCursors extends Table {
   TextColumn get table_ => text().named('table_name')();

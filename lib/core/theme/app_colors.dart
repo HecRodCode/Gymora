@@ -12,6 +12,10 @@ abstract final class AppColors {
   static const mist = Color(0xFFFAF7FA);
   static const plum = Color(0xFF655A69);
   static const plumBright = Color(0xFFB8ABBD);
+
+  /// What is not selected in a chart, on light and dark cards.
+  static const plumMid = Color(0xFF978A9C);
+  static const plumDeep = Color(0xFF857889);
   static const ink = Color(0xFF1A121C);
   static const night = Color(0xFF151017);
   static const nightRaised = Color(0xFF231A26);

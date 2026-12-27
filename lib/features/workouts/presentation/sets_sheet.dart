@@ -3,7 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/weight_text.dart';
 import '../../../core/widgets/number_stepper.dart';
+import '../../../core/widgets/weight_field.dart';
 import '../../exercises/domain/exercise.dart';
 import '../domain/workout.dart';
 import '../domain/workout_item.dart';
@@ -110,12 +112,6 @@ class _SetsSheetState extends State<SetsSheet> {
     super.dispose();
   }
 
-  void _changeWeight(double difference) => setState(() {
-    final kg = (parseWeight(_weight.text) ?? 0) + difference;
-    _weight.text = weightText(kg.clamp(0, WorkoutSet.maxWeightKg));
-    _error = null;
-  });
-
   void _changeCount(int count) => setState(() {
     _count = count;
     if (_rows.isEmpty) return;
@@ -196,7 +192,14 @@ class _SetsSheetState extends State<SetsSheet> {
           ],
           const SizedBox(height: 16),
           if (_rows.isEmpty) ...[
-            _weightField(theme),
+            WeightField(
+              controller: _weight,
+              step: _weightStep,
+              max: WorkoutSet.maxWeightKg,
+              autofocus: widget.initial == null,
+              onChanged: () => setState(() => _error = null),
+              onSubmitted: _save,
+            ),
             const SizedBox(height: 8),
           ],
           Text(
@@ -258,36 +261,6 @@ class _SetsSheetState extends State<SetsSheet> {
     );
   }
 
-  Widget _weightField(ThemeData theme) => Row(
-    children: [
-      IconButton.outlined(
-        tooltip: 'Peso: menos',
-        icon: const Icon(Icons.remove),
-        onPressed: () => _changeWeight(-_weightStep),
-      ),
-      const SizedBox(width: 8),
-      Expanded(
-        child: TextField(
-          controller: _weight,
-          autofocus: widget.initial == null,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.headlineSmall,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: _SetFields.weightFormatters,
-          onChanged: (_) => setState(() => _error = null),
-          onSubmitted: (_) => _save(),
-          decoration: const InputDecoration(labelText: 'Peso en kg'),
-        ),
-      ),
-      const SizedBox(width: 8),
-      IconButton.outlined(
-        tooltip: 'Peso: más',
-        icon: const Icon(Icons.add),
-        onPressed: () => _changeWeight(_weightStep),
-      ),
-    ],
-  );
-
   Widget _setRow(int index, _SetFields row) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
     child: Row(
@@ -305,7 +278,7 @@ class _SetsSheetState extends State<SetsSheet> {
             controller: row.weight,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             textInputAction: TextInputAction.next,
-            inputFormatters: _SetFields.weightFormatters,
+            inputFormatters: WeightField.formatters,
             onChanged: (_) => setState(() => _error = null),
             decoration: const InputDecoration(labelText: 'kg'),
           ),
@@ -337,11 +310,6 @@ class _SetFields {
   _SetFields(String weight, String reps)
     : weight = TextEditingController(text: weight),
       reps = TextEditingController(text: reps);
-
-  static final weightFormatters = [
-    FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
-    LengthLimitingTextInputFormatter(7),
-  ];
 
   final TextEditingController weight;
   final TextEditingController reps;

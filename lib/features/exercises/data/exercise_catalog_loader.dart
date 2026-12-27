@@ -106,6 +106,7 @@ Exercise _toExercise(Map<String, dynamic> entry, Map<String, dynamic> guide) {
     illustrations: illustrations,
     tracksTime: guide['tracksTime'] as bool? ?? false,
     perSide: guide['perSide'] as bool? ?? false,
+    isAssisted: guide['assisted'] as bool? ?? false,
   );
 }
 

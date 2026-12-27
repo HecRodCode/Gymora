@@ -4,6 +4,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymora/core/database/app_database.dart';
 import 'package:gymora/features/calendar/data/plan_repository.dart';
+import 'package:gymora/features/progress/data/body_weight_repository.dart';
+import 'package:gymora/features/progress/domain/body_weight.dart';
 import 'package:gymora/features/routines/data/routine_repository.dart';
 import 'package:gymora/features/workouts/data/workout_repository.dart';
 
@@ -42,22 +44,37 @@ void main() {
     final plan = PlanRepository(database, userId: 'user-1');
     await plan.save({day: routine.id});
     expect(await plan.watchBetween(day, day).first, {day: routine.id});
+    final weights = BodyWeightRepository(database, userId: 'user-1');
+    await weights.save(BodyWeight(day: day, kg: 72.4));
+    expect((await weights.watchAll().first).single.kg, 72.4);
   });
 
-  test('keeps the workouts of a phone with the second version', () async {
-    final file = File(
-      '${Directory.systemTemp.createTempSync('gymora').path}/data.sqlite',
-    );
-    addTearDown(() => file.parent.deleteSync(recursive: true));
-    final before = AppDatabase(NativeDatabase(file));
-    final id = await WorkoutRepository(before).start(routineId: null);
-    await before.customStatement('DROP TABLE planned_workouts');
-    await before.customStatement('PRAGMA user_version = 2');
-    await before.close();
+  // Each version only added tables, so taking away the new ones goes back to it.
+  for (final (version, newer) in [
+    (2, ['planned_workouts', 'body_weights']),
+    (3, ['body_weights']),
+  ]) {
+    test('keeps the workouts of a phone with version $version', () async {
+      final file = File(
+        '${Directory.systemTemp.createTempSync('gymora').path}/data.sqlite',
+      );
+      addTearDown(() => file.parent.deleteSync(recursive: true));
+      final before = AppDatabase(NativeDatabase(file));
+      final id = await WorkoutRepository(before).start(routineId: null);
+      for (final table in newer) {
+        await before.customStatement('DROP TABLE $table');
+      }
+      await before.customStatement('PRAGMA user_version = $version');
+      await before.close();
 
-    final after = AppDatabase(NativeDatabase(file));
-    addTearDown(after.close);
-    expect((await WorkoutRepository(after).watchLatest().first).single.id, id);
-    expect(await after.select(after.plannedWorkouts).get(), isEmpty);
-  });
+      final after = AppDatabase(NativeDatabase(file));
+      addTearDown(after.close);
+      expect(
+        (await WorkoutRepository(after).watchLatest().first).single.id,
+        id,
+      );
+      expect(await after.select(after.plannedWorkouts).get(), isEmpty);
+      expect(await after.select(after.bodyWeights).get(), isEmpty);
+    });
+  }
 }

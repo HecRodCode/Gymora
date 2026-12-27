@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/day.dart';
 import '../../core/widgets/now_builder.dart';
+import '../../core/widgets/section_picker.dart';
 import '../../core/widgets/tab_page.dart';
 import '../routines/presentation/routine_providers.dart';
 import '../routines/presentation/routines_section.dart';
@@ -36,24 +37,13 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         children: [
           if (hasDays)
             _inset(
-              Padding(
-                padding: const EdgeInsets.only(bottom: 20),
-                child: SegmentedButton(
-                  showSelectedIcon: false,
-                  segments: const [
-                    ButtonSegment(
-                      value: _Section.days,
-                      label: Text('Mis días'),
-                    ),
-                    ButtonSegment(
-                      value: _Section.routines,
-                      label: Text('Mis rutinas'),
-                    ),
-                  ],
-                  selected: {_section},
-                  onSelectionChanged: (selected) =>
-                      setState(() => _section = selected.single),
-                ),
+              SectionPicker(
+                sections: const {
+                  _Section.days: 'Mis días',
+                  _Section.routines: 'Mis rutinas',
+                },
+                selected: _section,
+                onChanged: (section) => setState(() => _section = section),
               ),
             ),
           if (hasDays && _section == _Section.days)

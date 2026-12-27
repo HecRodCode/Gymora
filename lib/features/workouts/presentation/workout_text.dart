@@ -1,21 +1,8 @@
-import 'package:intl/intl.dart';
-
+import '../../../core/weight_text.dart';
 import '../../exercises/domain/equipment.dart';
 import '../../exercises/domain/exercise.dart';
 import '../../routines/presentation/routine_text.dart';
 import '../domain/workout.dart';
-
-final _weight = NumberFormat('0.##', 'es');
-
-/// Such as "42,5".
-String weightText(double kg) => _weight.format(kg);
-
-/// Accepts a comma or a point. Null when it is not a number.
-double? parseWeight(String text) {
-  final kg = double.tryParse(text.trim().replaceAll(',', '.'));
-  // The server keeps two decimals.
-  return kg == null ? null : (kg * 100).roundToDouble() / 100;
-}
 
 /// Such as "40 kg · 4 series de 8", or each set when they are different.
 String setsText(List<WorkoutSet> sets, Exercise? exercise) {
