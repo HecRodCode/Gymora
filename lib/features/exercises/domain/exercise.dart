@@ -16,6 +16,7 @@ class Exercise {
     required this.illustrations,
     this.tracksTime = false,
     this.perSide = false,
+    this.isAssisted = false,
   });
 
   final String id;
@@ -41,4 +42,7 @@ class Exercise {
 
   /// Repetitions count for each arm or leg.
   final bool perSide;
+
+  /// The weight of the machine helps, so that less is harder.
+  final bool isAssisted;
 }

@@ -142,6 +142,7 @@
  },
  "Dips_-_Triceps_Version": {
   "name": "Fondos asistidos en máquina",
+  "assisted": true,
   "illustrations": 2,
   "steps": [
    "En la máquina asistida, elige la ayuda y apoya las rodillas en la plataforma. Más peso en la máquina significa más ayuda.",
