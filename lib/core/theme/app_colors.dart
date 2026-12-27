@@ -15,4 +15,7 @@ abstract final class AppColors {
   static const ink = Color(0xFF1A121C);
   static const night = Color(0xFF151017);
   static const nightRaised = Color(0xFF231A26);
+
+  /// Background of the exercise illustrations, the same in both modes.
+  static const stage = Color(0xFF1F1823);
 }
