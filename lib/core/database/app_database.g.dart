@@ -898,6 +898,380 @@ class RoutineExercisesCompanion extends UpdateCompanion<RoutineExerciseRow> {
   }
 }
 
+class $PlannedWorkoutsTable extends PlannedWorkouts
+    with TableInfo<$PlannedWorkoutsTable, PlannedWorkoutRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PlannedWorkoutsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _changedAtMeta = const VerificationMeta(
+    'changedAt',
+  );
+  @override
+  late final GeneratedColumn<int> changedAt = GeneratedColumn<int>(
+    'changed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _routineIdMeta = const VerificationMeta(
+    'routineId',
+  );
+  @override
+  late final GeneratedColumn<String> routineId = GeneratedColumn<String>(
+    'routine_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _plannedOnMeta = const VerificationMeta(
+    'plannedOn',
+  );
+  @override
+  late final GeneratedColumn<String> plannedOn = GeneratedColumn<String>(
+    'planned_on',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    deletedAt,
+    changedAt,
+    routineId,
+    plannedOn,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'planned_workouts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PlannedWorkoutRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('changed_at')) {
+      context.handle(
+        _changedAtMeta,
+        changedAt.isAcceptableOrUnknown(data['changed_at']!, _changedAtMeta),
+      );
+    }
+    if (data.containsKey('routine_id')) {
+      context.handle(
+        _routineIdMeta,
+        routineId.isAcceptableOrUnknown(data['routine_id']!, _routineIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_routineIdMeta);
+    }
+    if (data.containsKey('planned_on')) {
+      context.handle(
+        _plannedOnMeta,
+        plannedOn.isAcceptableOrUnknown(data['planned_on']!, _plannedOnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_plannedOnMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PlannedWorkoutRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PlannedWorkoutRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      changedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}changed_at'],
+      ),
+      routineId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}routine_id'],
+      )!,
+      plannedOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}planned_on'],
+      )!,
+    );
+  }
+
+  @override
+  $PlannedWorkoutsTable createAlias(String alias) {
+    return $PlannedWorkoutsTable(attachedDatabase, alias);
+  }
+}
+
+class PlannedWorkoutRow extends DataClass
+    implements Insertable<PlannedWorkoutRow> {
+  /// Created on the phone, so that rows can be saved offline.
+  final String id;
+
+  /// Rows are kept after deleting them so that every device finds out.
+  final DateTime? deletedAt;
+
+  /// Microseconds of the last change that is not uploaded yet, null when there
+  /// is none. Only exists on the phone.
+  final int? changedAt;
+  final String routineId;
+
+  /// Day on the phone, as `yyyy-MM-dd`.
+  final String plannedOn;
+  const PlannedWorkoutRow({
+    required this.id,
+    this.deletedAt,
+    this.changedAt,
+    required this.routineId,
+    required this.plannedOn,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    if (!nullToAbsent || changedAt != null) {
+      map['changed_at'] = Variable<int>(changedAt);
+    }
+    map['routine_id'] = Variable<String>(routineId);
+    map['planned_on'] = Variable<String>(plannedOn);
+    return map;
+  }
+
+  PlannedWorkoutsCompanion toCompanion(bool nullToAbsent) {
+    return PlannedWorkoutsCompanion(
+      id: Value(id),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      changedAt: changedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(changedAt),
+      routineId: Value(routineId),
+      plannedOn: Value(plannedOn),
+    );
+  }
+
+  factory PlannedWorkoutRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PlannedWorkoutRow(
+      id: serializer.fromJson<String>(json['id']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      changedAt: serializer.fromJson<int?>(json['changedAt']),
+      routineId: serializer.fromJson<String>(json['routineId']),
+      plannedOn: serializer.fromJson<String>(json['plannedOn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'changedAt': serializer.toJson<int?>(changedAt),
+      'routineId': serializer.toJson<String>(routineId),
+      'plannedOn': serializer.toJson<String>(plannedOn),
+    };
+  }
+
+  PlannedWorkoutRow copyWith({
+    String? id,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    Value<int?> changedAt = const Value.absent(),
+    String? routineId,
+    String? plannedOn,
+  }) => PlannedWorkoutRow(
+    id: id ?? this.id,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    changedAt: changedAt.present ? changedAt.value : this.changedAt,
+    routineId: routineId ?? this.routineId,
+    plannedOn: plannedOn ?? this.plannedOn,
+  );
+  PlannedWorkoutRow copyWithCompanion(PlannedWorkoutsCompanion data) {
+    return PlannedWorkoutRow(
+      id: data.id.present ? data.id.value : this.id,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      changedAt: data.changedAt.present ? data.changedAt.value : this.changedAt,
+      routineId: data.routineId.present ? data.routineId.value : this.routineId,
+      plannedOn: data.plannedOn.present ? data.plannedOn.value : this.plannedOn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlannedWorkoutRow(')
+          ..write('id: $id, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('changedAt: $changedAt, ')
+          ..write('routineId: $routineId, ')
+          ..write('plannedOn: $plannedOn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, deletedAt, changedAt, routineId, plannedOn);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PlannedWorkoutRow &&
+          other.id == this.id &&
+          other.deletedAt == this.deletedAt &&
+          other.changedAt == this.changedAt &&
+          other.routineId == this.routineId &&
+          other.plannedOn == this.plannedOn);
+}
+
+class PlannedWorkoutsCompanion extends UpdateCompanion<PlannedWorkoutRow> {
+  final Value<String> id;
+  final Value<DateTime?> deletedAt;
+  final Value<int?> changedAt;
+  final Value<String> routineId;
+  final Value<String> plannedOn;
+  final Value<int> rowid;
+  const PlannedWorkoutsCompanion({
+    this.id = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.changedAt = const Value.absent(),
+    this.routineId = const Value.absent(),
+    this.plannedOn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PlannedWorkoutsCompanion.insert({
+    required String id,
+    this.deletedAt = const Value.absent(),
+    this.changedAt = const Value.absent(),
+    required String routineId,
+    required String plannedOn,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       routineId = Value(routineId),
+       plannedOn = Value(plannedOn);
+  static Insertable<PlannedWorkoutRow> custom({
+    Expression<String>? id,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? changedAt,
+    Expression<String>? routineId,
+    Expression<String>? plannedOn,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (changedAt != null) 'changed_at': changedAt,
+      if (routineId != null) 'routine_id': routineId,
+      if (plannedOn != null) 'planned_on': plannedOn,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PlannedWorkoutsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime?>? deletedAt,
+    Value<int?>? changedAt,
+    Value<String>? routineId,
+    Value<String>? plannedOn,
+    Value<int>? rowid,
+  }) {
+    return PlannedWorkoutsCompanion(
+      id: id ?? this.id,
+      deletedAt: deletedAt ?? this.deletedAt,
+      changedAt: changedAt ?? this.changedAt,
+      routineId: routineId ?? this.routineId,
+      plannedOn: plannedOn ?? this.plannedOn,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (changedAt.present) {
+      map['changed_at'] = Variable<int>(changedAt.value);
+    }
+    if (routineId.present) {
+      map['routine_id'] = Variable<String>(routineId.value);
+    }
+    if (plannedOn.present) {
+      map['planned_on'] = Variable<String>(plannedOn.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlannedWorkoutsCompanion(')
+          ..write('id: $id, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('changedAt: $changedAt, ')
+          ..write('routineId: $routineId, ')
+          ..write('plannedOn: $plannedOn, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $WorkoutSessionsTable extends WorkoutSessions
     with TableInfo<$WorkoutSessionsTable, WorkoutSessionRow> {
   @override
@@ -2126,6 +2500,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $RoutineExercisesTable routineExercises = $RoutineExercisesTable(
     this,
   );
+  late final $PlannedWorkoutsTable plannedWorkouts = $PlannedWorkoutsTable(
+    this,
+  );
   late final $WorkoutSessionsTable workoutSessions = $WorkoutSessionsTable(
     this,
   );
@@ -2138,6 +2515,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     routines,
     routineExercises,
+    plannedWorkouts,
     workoutSessions,
     workoutSets,
     syncCursors,
@@ -2633,6 +3011,221 @@ typedef $$RoutineExercisesTableProcessedTableManager =
         >,
       ),
       RoutineExerciseRow,
+      PrefetchHooks Function()
+    >;
+typedef $$PlannedWorkoutsTableCreateCompanionBuilder =
+    PlannedWorkoutsCompanion Function({
+      required String id,
+      Value<DateTime?> deletedAt,
+      Value<int?> changedAt,
+      required String routineId,
+      required String plannedOn,
+      Value<int> rowid,
+    });
+typedef $$PlannedWorkoutsTableUpdateCompanionBuilder =
+    PlannedWorkoutsCompanion Function({
+      Value<String> id,
+      Value<DateTime?> deletedAt,
+      Value<int?> changedAt,
+      Value<String> routineId,
+      Value<String> plannedOn,
+      Value<int> rowid,
+    });
+
+class $$PlannedWorkoutsTableFilterComposer
+    extends Composer<_$AppDatabase, $PlannedWorkoutsTable> {
+  $$PlannedWorkoutsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get changedAt => $composableBuilder(
+    column: $table.changedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get routineId => $composableBuilder(
+    column: $table.routineId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get plannedOn => $composableBuilder(
+    column: $table.plannedOn,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PlannedWorkoutsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PlannedWorkoutsTable> {
+  $$PlannedWorkoutsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get changedAt => $composableBuilder(
+    column: $table.changedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get routineId => $composableBuilder(
+    column: $table.routineId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get plannedOn => $composableBuilder(
+    column: $table.plannedOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PlannedWorkoutsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PlannedWorkoutsTable> {
+  $$PlannedWorkoutsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get changedAt =>
+      $composableBuilder(column: $table.changedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get routineId =>
+      $composableBuilder(column: $table.routineId, builder: (column) => column);
+
+  GeneratedColumn<String> get plannedOn =>
+      $composableBuilder(column: $table.plannedOn, builder: (column) => column);
+}
+
+class $$PlannedWorkoutsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PlannedWorkoutsTable,
+          PlannedWorkoutRow,
+          $$PlannedWorkoutsTableFilterComposer,
+          $$PlannedWorkoutsTableOrderingComposer,
+          $$PlannedWorkoutsTableAnnotationComposer,
+          $$PlannedWorkoutsTableCreateCompanionBuilder,
+          $$PlannedWorkoutsTableUpdateCompanionBuilder,
+          (
+            PlannedWorkoutRow,
+            BaseReferences<
+              _$AppDatabase,
+              $PlannedWorkoutsTable,
+              PlannedWorkoutRow
+            >,
+          ),
+          PlannedWorkoutRow,
+          PrefetchHooks Function()
+        > {
+  $$PlannedWorkoutsTableTableManager(
+    _$AppDatabase db,
+    $PlannedWorkoutsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PlannedWorkoutsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PlannedWorkoutsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PlannedWorkoutsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int?> changedAt = const Value.absent(),
+                Value<String> routineId = const Value.absent(),
+                Value<String> plannedOn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PlannedWorkoutsCompanion(
+                id: id,
+                deletedAt: deletedAt,
+                changedAt: changedAt,
+                routineId: routineId,
+                plannedOn: plannedOn,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int?> changedAt = const Value.absent(),
+                required String routineId,
+                required String plannedOn,
+                Value<int> rowid = const Value.absent(),
+              }) => PlannedWorkoutsCompanion.insert(
+                id: id,
+                deletedAt: deletedAt,
+                changedAt: changedAt,
+                routineId: routineId,
+                plannedOn: plannedOn,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PlannedWorkoutsTable, PlannedWorkoutRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PlannedWorkoutsTable,
+                    PlannedWorkoutRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PlannedWorkoutsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PlannedWorkoutsTable,
+      PlannedWorkoutRow,
+      $$PlannedWorkoutsTableFilterComposer,
+      $$PlannedWorkoutsTableOrderingComposer,
+      $$PlannedWorkoutsTableAnnotationComposer,
+      $$PlannedWorkoutsTableCreateCompanionBuilder,
+      $$PlannedWorkoutsTableUpdateCompanionBuilder,
+      (
+        PlannedWorkoutRow,
+        BaseReferences<_$AppDatabase, $PlannedWorkoutsTable, PlannedWorkoutRow>,
+      ),
+      PlannedWorkoutRow,
       PrefetchHooks Function()
     >;
 typedef $$WorkoutSessionsTableCreateCompanionBuilder =
@@ -3320,6 +3913,8 @@ class $AppDatabaseManager {
       $$RoutinesTableTableManager(_db, _db.routines);
   $$RoutineExercisesTableTableManager get routineExercises =>
       $$RoutineExercisesTableTableManager(_db, _db.routineExercises);
+  $$PlannedWorkoutsTableTableManager get plannedWorkouts =>
+      $$PlannedWorkoutsTableTableManager(_db, _db.plannedWorkouts);
   $$WorkoutSessionsTableTableManager get workoutSessions =>
       $$WorkoutSessionsTableTableManager(_db, _db.workoutSessions);
   $$WorkoutSetsTableTableManager get workoutSets =>
